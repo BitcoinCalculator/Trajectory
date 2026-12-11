@@ -399,7 +399,7 @@ canvas.mini { width: 100%; display: block; }
   </div>
 </div>
 <script>
-// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.8.0 · log: Trajectory_Web_CHANGELOG.json
+// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.9.0 · log: Trajectory_Web_CHANGELOG.json
 // One self-contained page: no build step, no server, no account. Data lives in this browser (IndexedDB, with a
 // localStorage fallback) and the learning catches up on the time the page was closed. Not financial advice.
 'use strict';
@@ -875,7 +875,24 @@ const Book = {
   },
   reading(now = nowSec()) {
     if (this.smooth === null || now - this.at > 120) return { available: false, signal: 0, detail: this.at ? 'Stale — the book last answered ' + Fmt.duration((now - this.at) / DAY) + ' ago' : 'Loading the order book…' };
-    return { available: true, signal: clamp(this.smooth * 1.5, -1, 1), detail: `Within 0.3 %: bids ${Fmt.compactUSD(this.bidUSD)} vs asks ${Fmt.compactUSD(this.askUSD)} (${this.imb >= 0 ? '+' : '−'}${Fmt.pct0(ABS(this.imb))})` };
+    const near = clamp(this.smooth * 1.5, -1, 1); let detail = `Within 0.3 %: bids ${Fmt.compactUSD(this.bidUSD)} vs asks ${Fmt.compactUSD(this.askUSD)} (${this.imb >= 0 ? '+' : '−'}${Fmt.pct0(ABS(this.imb))})`;
+    if (typeof Liquidity === 'undefined' || !Liquidity.state) return { available: true, signal: near, detail };
+    // v2.9 (Mac v2.20): walls near the price count as far as their side has held better than chance, and the gap between
+    // the sides' hold rates says who is defending: bid walls holding 80 % vs ask walls 15 % → buyers defend, sellers give way → up.
+    const p = this.mid, bS = Liquidity.stats('bid'), aS = Liquidity.stats('ask'), bD = Liquidity.decided(bS), aD = Liquidity.decided(aS);
+    const bidEdge = bD >= 5 ? Liquidity.edge(bS) : 0.25, askEdge = aD >= 5 ? Liquidity.edge(aS) : 0.25; let sup = 0, res = 0;
+    if (Liquidity.snap && now - Liquidity.snap.t < 180) for (const w of Liquidity.walls) { const k = MIN(1, w.strength / 8) * EXP(-ABS(LN(w.price / p)) / 0.01); if (w.side === 'bid') sup += k * bidEdge; else res += k * askEdge; }
+    const hold = Book.holdDifferential(bS, aS), wH = 0.35 * hold.trust, base = 0.65 * near + 0.35 * tanh(sup - res);
+    const sig = clamp((1 - wH) * base + wH * hold.term, -1, 1);
+    const nb = Liquidity.walls.filter((w) => w.side === 'bid').length, na = Liquidity.walls.length - nb;
+    detail += ` · walls ${nb} bid / ${na} ask`;
+    if (hold.trust > 0) detail += ` · walls hold: bid ${Fmt.pct0(bS.holdRate)} / ask ${Fmt.pct0(aS.holdRate)}${ABS(bS.holdRate - aS.holdRate) >= 0.25 ? (bS.holdRate > aS.holdRate ? ' — buyers defending ↑' : ' — sellers defending ↓') : ''}`;
+    return { available: true, signal: sig, detail };
+  },
+  /** Mac v2.20: which side's walls have been holding — trusted in proportion to how many walls each side has decided (≥ 5 each). */
+  holdDifferential(b, a) {
+    const bD = Liquidity.decided(b), aD = Liquidity.decided(a); if (bD < 5 || aD < 5) return { term: 0, trust: 0 };
+    const n = MIN(bD, aD); return { term: tanh(3 * (b.holdRate - a.holdRate)), trust: n / (n + 12) };
   },
 };
 
@@ -2759,6 +2776,14 @@ const Engine = {
   // a full signal is an edge of e·σ_day·√(τ(1 − e^(−h/τ))): it bends the minutes and hours, then saturates
   boardEdge: 0.22, boardCapZ: 0.30, boardCapTau: 2.5, bookEdge: 0.12, bookTau: 0.03, flowEdge: 0.10, flowTau: 0.02,
   sigmaShape: (tau, h) => SQRT(tau * (1 - EXP(-h / tau))),
+  /** v2.9: the accuracy-points yardstick — "no change", spread by the market's own recent volatility for that horizon
+   *  (no learned widening, no model doubt), fixed when the forecast is made. */
+  refSD(inp, h) {
+    const sd2 = inp.sigmaDay * inp.sigmaDay; let intra = sd2;
+    if (inp.sigmaMin > 0) intra = clamp(inp.sigmaMin * inp.sigmaMin * 1440, 0.5 * sd2, 2 * sd2);
+    const v = h <= 1 ? h * ((1 - h) * intra + h * sd2) : sd2 * h;
+    return MAX(1e-5, SQRT(v));
+  },
   /** Mac v2.20: minutes-to-hours forecasts lean on the tape — intraday momentum and fast indicators count more, slow context
    *  (valuation, on-chain, sentiment, trend) less. w = exp(−h / 6 h): ≈ 1 for minutes, ≈ 0.37 at 6 hours, ≈ 0 beyond a day. */
   shortEmphasisDays: 0.25,
@@ -3297,20 +3322,39 @@ const Learner = {
 
 /** v2.4 (Mac v2.17): the live track record of one horizon — only forecasts the page made and later checked against the
  *  real price (never the back-test or replays). Overlapping forecasts count by their overlap, so n ≈ independent checks. */
+/** v2.9: accuracy points for one graded forecast, 0–100 — how close the outcome landed, judged by CRPS (which rewards a
+ *  median close to the outcome AND a cone no wider than needed) against a fixed yardstick: "no change", spread by the
+ *  market's own volatility for that horizon. 100 = dead on with a tight cone · 50 = no better than the yardstick · 0 = twice
+ *  as far off. Linear in the score, so the only way to earn more on average is to forecast better (drawing wider cones to
+ *  "always hit" costs points). */
+const AccuracyPoints = {
+  of(crpsModel, crpsRef) { return crpsRef > 1e-12 ? clamp(100 - 50 * crpsModel / crpsRef, 0, 100) : null; },
+  zone(zD) { const a = ABS(zD); return a <= Z75 ? 'bullseye' : a <= Z90 ? 'hit' : 'miss'; },
+  label: { bullseye: 'BULLSEYE · inside the 50 % cone', hit: 'HIT · inside the 80 % cone', miss: 'MISS · outside the cone' },
+};
+function AccuracyPointsColor(p) { return p >= 60 ? Palette.up : p >= 50 ? Palette.cyan : p >= 40 ? Palette.amber : Palette.down; }
 const LiveTally = {
-  fresh: () => ({ n: 0, count: 0, dir: 0, dirN: 0, in80: 0, in50: 0, crps: 0, crpsRW: 0 }),
+  fresh: () => ({ n: 0, count: 0, dir: 0, dirN: 0, in80: 0, in50: 0, crps: 0, crpsRW: 0, ptsSum: 0, ptsN: 0, ptsCount: 0, crpsPts: 0, crpsRef: 0 }),
   add(t, r, actual, rate) {
     const sdS = MAX(r.sd, 1e-6), zD = pzOf(Object.assign({ m: r.logMedian, sd: sdS }, r.shown || {}), actual), x0 = LN(MAX(r.p0, 1e-9)), y = LN(MAX(actual, 1e-9));
     t.n += rate; t.count++;
     if (ABS(zD) <= Z90) t.in80 += rate; if (ABS(zD) <= Z75) t.in50 += rate;
     const pd = r.logMedian - x0, ad = y - x0; if (ABS(pd) > 1e-9 && ABS(ad) > 1e-12) { t.dirN += rate; if (pd * ad > 0) t.dir += rate; }
     t.crps += rate * crpsNormal(y, r.logMedian, sdS); t.crpsRW += rate * crpsNormal(y, x0, sdS);
+    if (r.refSd > 0) {                                                       // v2.9: accuracy points (forecasts from v2.9 on)
+      const cm = crpsNormal(y, r.logMedian, sdS), cr = crpsNormal(y, x0, r.refSd), p = AccuracyPoints.of(cm, cr);
+      if (p !== null) { t.ptsSum = (t.ptsSum || 0) + rate * p; t.ptsN = (t.ptsN || 0) + rate; t.ptsCount = (t.ptsCount || 0) + 1; t.crpsPts = (t.crpsPts || 0) + rate * cm; t.crpsRef = (t.crpsRef || 0) + rate * cr; }
+    }
     return t;
   },
   sum(a, b) { const c = Object.assign({}, a); for (const k in b) c[k] = (c[k] || 0) + b[k]; return c; },
   skill: (t) => (t.n > 0 && t.crpsRW > 1e-12 ? 1 - t.crps / t.crpsRW : null),
   dirRate: (t) => (t.dirN > 0 ? t.dir / t.dirN : null),
   cov80: (t) => (t.n > 0 ? t.in80 / t.n : null),
+  cov50: (t) => (t.n > 0 ? t.in50 / t.n : null),
+  points: (t) => (t.ptsN > 0 ? t.ptsSum / t.ptsN : null),
+  /** CRPS gain over the yardstick — the closeness-and-tightness skill behind the points. */
+  sharpSkill: (t) => (t.ptsN > 0 && t.crpsRef > 1e-12 ? 1 - t.crpsPts / t.crpsRef : null),
 };
 /** v2.4 (Mac v2.17 / v2.23): how well the forecasts have done, graded per timeframe (0–100, then A+ … F).
  *  · beats "no change" (CRPS skill): 45 pts — −5 % → 0, 0 % → 15, +8 % or better → 45
@@ -3334,7 +3378,9 @@ const TrackRecord = {
     const groups = TrackRecord.layout.map(([id, title, keys]) => {
       const g = { id, title, live: LiveTally.fresh(), liveScore: null, histScore: null, histN: 0, histDir: null, hist80: null, histSkill: null };
       for (const k of keys) if (live && live[k]) g.live = LiveTally.sum(g.live, live[k]);
-      if (g.live.n >= TrackRecord.minChecks) g.liveScore = TrackRecord.score(LiveTally.skill(g.live), LiveTally.dirRate(g.live), LiveTally.cov80(g.live));
+      // v2.9: once enough forecasts carry a yardstick, "beats no change" is judged on closeness AND tightness (the points)
+      const skLive = (g.live.ptsN || 0) >= TrackRecord.minChecks ? LiveTally.sharpSkill(g.live) : LiveTally.skill(g.live);
+      if (g.live.n >= TrackRecord.minChecks) g.liveScore = TrackRecord.score(skLive, LiveTally.dirRate(g.live), LiveTally.cov80(g.live));
       if (bt && bt.rows) {
         const rows = bt.rows.filter((r) => keys.includes(r.bucket)); let nEffH = 0;
         for (const r of rows) { const b = Buckets.find(r.bucket); nEffH += r.n * MIN(1, 5 / MAX(b ? b.days : 7, 5)); }
@@ -4339,7 +4385,7 @@ class Brain {
       const pt = Engine.point(inp, lp, b.days), u = Learner.uOf(inp, b.days), cls = Shadow.bucketCls(b);
       const pulls = cls ? Engine.edgePulls(inp, b.days) : {}, applied = {};
       for (const k in pulls) applied[k] = Shadow.applied(inp.edges && inp.edges.state, k, cls) ? 1 : 0;
-      s.records.push({ bucket: b.key, madeAt: now, target: now + b.days * DAY, p0: inp.price, logMedian: pt.m, sd: pt.sd, shown: Learner.shownOf(pt), u, pulls, applied, pRaw: pt.probRaw, resolved: false });
+      s.records.push({ bucket: b.key, madeAt: now, target: now + b.days * DAY, p0: inp.price, logMedian: pt.m, sd: pt.sd, shown: Learner.shownOf(pt), refSd: Engine.refSD(inp, b.days), u, pulls, applied, pRaw: pt.probRaw, resolved: false });
       s.lastMade[b.key] = now; s.totalMade++; added = true;
     }
     if (added) { this.prune(); Learner.save(s); }
@@ -4370,6 +4416,7 @@ class Brain {
       }
       const o = Learner.learn(s, bk, r.u, r.logMedian, r.sd, actual, r.p0, Learner.overlapRate(bk), r.shown);
       s.live = s.live || {}; s.live[bk.key] = LiveTally.add(s.live[bk.key] || LiveTally.fresh(), r, actual, Learner.overlapRate(bk));
+      if (r.refSd > 0) { const y = LN(MAX(actual, 1e-9)); r.points = AccuracyPoints.of(crpsNormal(y, r.logMedian, MAX(r.sd, 1e-6)), crpsNormal(y, LN(MAX(r.p0, 1e-9)), r.refSd)); r.zone = AccuracyPoints.zone(o.zD); }
       // v2.0: each short-term source earns (or loses) its place: the gain in squared standardised error had it counted
       const cls = Shadow.bucketCls(bk);
       if (cls && r.pulls && r.sd > 1e-9) {
@@ -4386,7 +4433,7 @@ class Brain {
         const med = EXP(r.logMedian), parts = o.changes.slice(0, 3).map((c) => `${Learner.changeTitle(c.id)} ${c.old.toFixed(2)}→${c.nw.toFixed(2)}`);
         if (ABS(o.biasNew - o.biasOld) > 1e-5) parts.push('bias ' + Fmt.pct(EXP(o.biasNew) - 1, 2));
         if (ABS(o.volNew - o.volOld) > 1e-4) parts.push('bands ×' + o.volNew.toFixed(2));
-        const text = `${bk.label}: predicted ${Fmt.usd(med)}, actual ${Fmt.usd(actual)} (${Fmt.pct(actual / med - 1)}, z ${(o.z >= 0 ? '+' : '') + o.z.toFixed(1)}) → ${o.magnitude} tweak` + (parts.length ? ' · ' + parts.join(' · ') : '');
+        const text = `${bk.label}: predicted ${Fmt.usd(med)}, actual ${Fmt.usd(actual)} (${Fmt.pct(actual / med - 1)}, z ${(o.z >= 0 ? '+' : '') + o.z.toFixed(1)})${isNum(r.points) ? ` · ${r.zone === 'bullseye' ? '◎ bullseye' : r.zone === 'hit' ? '◯ hit' : '✕ miss'} ${Math.round(r.points)} pts` : ''} → ${o.magnitude} tweak` + (parts.length ? ' · ' + parts.join(' · ') : '');
         events.push({ t: now, bucket: bk.key, magnitude: o.magnitude, text });
         if ((bk.days >= 1 && o.magnitude !== 'light') || (o.magnitude === 'major' && bk.days >= 0.25)) biggest = { magnitude: o.magnitude, text };
       }
@@ -5723,6 +5770,7 @@ const DefaultOverlays = ['volume', 'levels', 'patterns', 'powerLaw'];
 const DefaultPanes = ['MACD'];
 const DefaultPreset = '15M';
 const DefaultFit = '8:5';
+const DefaultStyle = 'candles';                                   // v2.9: candlesticks
 const UISchema = 3;
 const Tabs = [['forecast', 'Forecast', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>'],
   ['short', 'Short-term', '<path d="M5 4v16M5 8h-2v8h2M12 3v18M12 6h-2v6h2M19 6v14M19 11h-2v7h2"/>'],
@@ -5758,7 +5806,7 @@ const Odds = {
 };
 
 const App = {
-  sel: { preset: DefaultPreset }, fit: DefaultFit, choice: Object.fromEntries(HorizonGroups.map((g) => [g.key, g.def])), overlays: new Set(DefaultOverlays), panes: DefaultPanes.slice(), style: 'line', logScale: true, band95: true, tab: 'forecast', toolsOpen: false, presetPanes: new Set(),
+  sel: { preset: DefaultPreset }, fit: DefaultFit, choice: Object.fromEntries(HorizonGroups.map((g) => [g.key, g.def])), overlays: new Set(DefaultOverlays), panes: DefaultPanes.slice(), style: DefaultStyle, logScale: true, band95: true, tab: 'forecast', toolsOpen: false, presetPanes: new Set(),
   out: null, lastRecompute: 0, lastRecomputePrice: 0, feed: null, status: 'connecting', tierCache: {}, toastTimer: null, booted: false, structuralBusy: false, backtestProgress: null, sync: {},
   scrubInfo: null, insight: null, pendingCatchUp: 0, catchUpProgress: null,
 
@@ -5773,7 +5821,6 @@ const App = {
     const u = Store.get('ui', null);
     if (u && typeof u === 'object') {
       // v2.8: layers, panes, timeframe and ratio are NOT restored — every visit opens on the default view (see DefaultOverlays)
-      if (u.style === 'line' || u.style === 'candles') this.style = u.style;
       if (typeof u.logScale === 'boolean') this.logScale = u.logScale;
       if (typeof u.band95 === 'boolean') this.band95 = u.band95;
       if (Tabs.some((t) => t[0] === u.tab)) this.tab = u.tab;
@@ -6530,13 +6577,19 @@ const App = {
     // v2.4 (Mac v2.17): the report card — graded per timeframe, live once it has enough checks, else the history test
     const TRr = TrackRecord.build(L.live, L.backtest), ov = TRr.overall;
     const grades = TRr.groups.map((g) => {
-      const x = g.shown, has = isNum(x), lt = g.live;
+      const x = g.shown, has = isNum(x), lt = g.live, pts = LiveTally.points(lt);
+      const ptsLine = isNum(pts) ? `<div class="d" style="color:${AccuracyPointsColor(pts)}">🎯 ${Math.round(pts)} accuracy points · bullseye ${Fmt.pct0(LiveTally.cov50(lt) ?? 0)} · in the cone ${Fmt.pct0(LiveTally.cov80(lt) ?? 0)} · ${lt.ptsCount || 0} forecasts scored</div>` : '';
       const sub = g.shownLive ? `${Math.round(lt.n)} live checks · skill ${Fmt.pct(LiveTally.skill(lt) || 0, 1)} · dir ${Fmt.pct0(LiveTally.dirRate(lt) ?? 0.5)} · in 80 % ${Fmt.pct0(LiveTally.cov80(lt) ?? 0)}`
         : isNum(g.histScore) ? `history test · ${g.histN} checks · ${isNum(g.histSkill) ? 'skill ' + Fmt.pct(g.histSkill, 1) + ' · ' : ''}dir ${Fmt.pct0(g.histDir)} · in 80 % ${Fmt.pct0(g.hist80)}${lt.count ? ` · live ${Math.round(lt.n)}/${TrackRecord.minChecks}` : ''}`
         : lt.count ? `live ${Math.round(lt.n)} of ${TrackRecord.minChecks} checks needed` : 'no checks yet';
-      return `<div class="factor"><div class="top"><span class="n">${esc(g.title)}</span><span class="mono" style="font-size:9.5px;color:var(--faint)">${g.shownLive ? 'LIVE' : has ? 'HISTORY' : ''}</span><span class="state" style="min-width:34px;text-align:center;color:${has ? TrackRecord.color(x) : Palette.dim};background:${rgba(has ? TrackRecord.color(x) : Palette.dim, 0.12)}">${has ? TrackRecord.letter(x) : '—'}</span></div><div class="d">${sub}</div></div>`;
+      return `<div class="factor"><div class="top"><span class="n">${esc(g.title)}</span><span class="mono" style="font-size:9.5px;color:var(--faint)">${g.shownLive ? 'LIVE' : has ? 'HISTORY' : ''}</span><span class="state" style="min-width:34px;text-align:center;color:${has ? TrackRecord.color(x) : Palette.dim};background:${rgba(has ? TrackRecord.color(x) : Palette.dim, 0.12)}">${has ? TrackRecord.letter(x) : '—'}</span></div><div class="d">${sub}</div>${ptsLine}</div>`;
     }).join('');
-    out.push(this.card('Report card' + (ov ? this.tag(TrackRecord.letter(ov.score) + (ov.live ? ' · LIVE' : ' · HISTORY'), TrackRecord.color(ov.score)) : ''), grades + `<div class="faint" style="margin-top:6px">Each timeframe is graded on three honest tests: does the forecast beat "no change" (45 pts), is the direction right (30 pts), and do 80 % of outcomes land inside the 80 % range (25 pts). A well-calibrated coin flip scores about 50 (D) — beating "no change" is what lifts a grade. Live grades need ${TrackRecord.minChecks} independent checks; until then the walk-forward history test is shown.</div>`, ov ? TrackRecord.color(ov.score) : Palette.dim));
+    // v2.9: the latest graded forecasts — where each landed and the points it earned
+    const lastChecks = L.records.filter((r) => r.resolved && !r.skipped && r.actual > 0 && isNum(r.points)).sort((a, b) => b.resolvedAt - a.resolvedAt).slice(0, 8);
+    const allPts = TRr.groups.reduce((a, g) => [a[0] + (g.live.ptsSum || 0), a[1] + (g.live.ptsN || 0)], [0, 0]), avgPts = allPts[1] > 0 ? allPts[0] / allPts[1] : null;
+    const checksHtml = lastChecks.length ? `<div class="grp">Latest checks</div>${lastChecks.map((r) => { const bk = Buckets.find(r.bucket), col = r.zone === 'bullseye' ? Palette.up : r.zone === 'hit' ? Palette.cyan : Palette.down;
+      return `<div class="ev"><b style="color:${col}">${r.zone === 'bullseye' ? '◎ BULLSEYE' : r.zone === 'hit' ? '◯ HIT' : '✕ MISS'}</b> ${esc(bk ? bk.label : r.bucket)} · predicted ${Fmt.usd(EXP(r.logMedian))}, actual ${Fmt.usd(r.actual)} (${Fmt.pct(r.actual / EXP(r.logMedian) - 1, 2)}) · <b style="color:${AccuracyPointsColor(r.points)}">${Math.round(r.points)} pts</b></div>`; }).join('')}` : '';
+    out.push(this.card('Report card' + (ov ? this.tag(TrackRecord.letter(ov.score) + (ov.live ? ' · LIVE' : ' · HISTORY'), TrackRecord.color(ov.score)) : '') + (isNum(avgPts) ? this.tag('🎯 ' + Math.round(avgPts) + ' PTS', AccuracyPointsColor(avgPts)) : ''), grades + checksHtml + `<div class="faint" style="margin-top:6px"><b>Accuracy points</b> (0–100) score every checked forecast on how close the price landed, judged against a fixed yardstick — "no change", spread by the market's normal swing for that horizon. Dead on with a tight cone ≈ 100 · no better than the yardstick = 50 · twice as far off = 0. Landing near the median inside a tight cone earns the most; drawing a wider cone to "always hit" costs points, so the only way up is to forecast better. ◎ bullseye = inside the 50 % cone, ◯ hit = inside the 80 % cone. Once a timeframe has ${TrackRecord.minChecks} scored checks, its grade's "beats no change" part uses this same yardstick.</div>` + `<div class="faint" style="margin-top:6px">Each timeframe is graded on three honest tests: does the forecast beat "no change" (45 pts), is the direction right (30 pts), and do 80 % of outcomes land inside the 80 % range (25 pts). A well-calibrated coin flip scores about 50 (D) — beating "no change" is what lifts a grade. Live grades need ${TrackRecord.minChecks} independent checks; until then the walk-forward history test is shown.</div>`, ov ? TrackRecord.color(ov.score) : Palette.dim));
     // v2.5 (Mac): the learning bull / bear detector
     { const rg = L.regime, bp = this.brain.bearProb, ser = this.brain.bearSeries;
       if (rg && rg.weights && rg.weights.length) {
@@ -6585,7 +6638,7 @@ const App = {
   // ── status, toast, loading ──
   renderStatus() {
     const m = this.market, srcs = Object.entries(Net.status).map(([k, v]) => `<span style="color:${v.ok ? 'var(--dim)' : 'var(--down)'}">${v.ok ? '●' : '○'} ${k}</span>`).join(' ');
-    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.8 · not financial advice</span>`;
+    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.9 · not financial advice</span>`;
   },
   toast(text, color = Palette.amber) {
     const t = $('toast'); t.innerHTML = `<span style="color:${color};font-weight:700">◆</span> ${esc(text)}`; t.classList.add('show');
