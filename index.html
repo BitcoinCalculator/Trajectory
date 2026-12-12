@@ -399,7 +399,7 @@ canvas.mini { width: 100%; display: block; }
   </div>
 </div>
 <script>
-// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.13.0 · log: Trajectory_Web_CHANGELOG.json
+// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.14.0 · log: Trajectory_Web_CHANGELOG.json
 // One self-contained page: no build step, no server, no account. Data lives in this browser (IndexedDB, with a
 // localStorage fallback) and the learning catches up on the time the page was closed. Not financial advice.
 'use strict';
@@ -2648,9 +2648,9 @@ const CycleAnalog = {
 
 const Rainbow = {
   lowZ: -2, highZ: 2.6,
-  // v2.13.0: the names and colours of the classic Bitcoin rainbow chart
-  names: ['Fire sale', 'Buy', 'Accumulate', 'Still cheap', 'HODL', 'Is this a bubble?', 'FOMO intensifies', 'Sell', 'Maximum bubble'],
-  colors: ['#4373C6', '#57959E', '#60BE7E', '#B4D384', '#FDEA89', '#F4B458', '#EE7C35', '#D54017', '#BE0000'],
+  names: ['Fire sale', 'Buy', 'Accumulate', 'Still cheap', 'HODL', 'Is this a bubble?', 'FOMO', 'Sell zone', 'Max bubble'],
+  // v2.12.0: the classic, vivid rainbow-chart spectrum (violet → blue → cyan → green → lime → yellow → orange → red → deep red)
+  colors: ['#7C4DFF', '#2F7BFF', '#00C8E0', '#22D65A', '#A8E62A', '#FFE02E', '#FFA51F', '#FF5A2C', '#E8192C'],
   edge(k, fit, t) { return fit.lnFair(t) + (this.lowZ + (this.highZ - this.lowZ) * k / 9) * fit.sd; },
   position(price, fit, t) { if (!(fit.sd > 0) || !(price > 0)) return null; return clamp(((LN(price) - fit.lnFair(t)) / fit.sd - this.lowZ) / (this.highZ - this.lowZ), 0, 1); },
   band(p) { return MIN(8, MAX(0, FLOOR(p * 9))); },
@@ -4892,7 +4892,6 @@ const Chart = {
     if (ov.has('crowd') && inp.crowd && inp.crowd.length) Chart.drawCrowd(ctx, f, inp.crowd, inp.now, inp.price, reg);
     if (inp.mc && ov.has('cycles')) Chart.drawCycleMarkers(ctx, f, inp.mc, inp.now, inp.candles, reg);
     if (inp.milestones) Chart.drawMilestones(ctx, f, inp, inp.milestones, ov.has('milestones'), reg);
-    if (ov.has('rainbow') && inp.fit && reveal >= 0.999) Chart.drawRainbowLegend(ctx, f, inp, a, b, reg);      // v2.13.0
     if (ov.has('cycles') && inp.switches && inp.switches.length) Chart.drawSwitches(ctx, f, inp.switches, reg);
     Chart.drawNow(ctx, f, inp, reg);
     if (inp.fastMove && inp.fastMove.active) Chart.drawFastMove(ctx, f, inp.fastMove, inp.now, reg);
@@ -4937,49 +4936,15 @@ const Chart = {
     if (!(fit.sd > 0)) return;
     const ts = []; for (let k = 0; k <= 150; k++) { const t = f.x0 + f.span * k / 150; if (t > PowerLaw.genesis + 60 * DAY) ts.push(t); }
     if (ts.length < 2) return;
-    // v2.13.0: solid bands like the classic rainbow chart; each band reaches 0.75 px under the one below it, so no seams show
     for (let k = 0; k < 9; k++) {
-      const lo = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k, fit, t))) + (k > 0 ? 0.75 : 0)]), hi = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k + 1, fit, t)))]);
-      Draw.path(ctx, hi.concat(lo.reverse())); ctx.closePath(); ctx.fillStyle = rgba(Rainbow.colors[k], 0.94); ctx.fill();
+      const lo = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k, fit, t)))]), hi = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k + 1, fit, t)))]);
+      Draw.path(ctx, hi.concat(lo.reverse())); ctx.closePath(); ctx.fillStyle = rgba(Rainbow.colors[k], 0.34); ctx.fill();   // v2.12.0: was 0.13
     }
-  },
-  /** v2.13.0: the rainbow's key (band names, top to bottom like the bands), in the clearest corner of the chart; the band
-   *  price is in now is marked. Placed where it covers the least price history, forecast and labels. */
-  drawRainbowLegend(ctx, f, inp, a, b, reg) {
-    const fit = inp.fit, r = f.rect; if (!(fit.sd > 0)) return;
-    const pos = inp.price > 0 ? Rainbow.position(inp.price, fit, inp.now) : null, cur = pos === null ? -1 : Rainbow.band(pos);
-    const size = 8.5, rowH = size + CR.textBoost + 5, pad = 7, dotW = 13;
-    ctx.font = Draw.font(size, 700);
-    const order = [8, 7, 6, 5, 4, 3, 2, 1, 0];
-    const tw = MAX(...order.map((k) => ctx.measureText(Rainbow.names[k] + (k === cur ? '  ◂ NOW' : '')).width));
-    const cols = r.w < 700 ? 2 : r.h >= 9 * rowH + 2 * pad + 40 ? 1 : 3, rows = Math.ceil(9 / cols), colW = dotW + tw + 10;   // phones: 2 short columns
-    const w = cols * colW + 2 * pad - 10, h = rows * rowH + 2 * pad - 4;
-    if (w > r.w - 120) return;
-    // candidate spots on a grid, top-left first (as on the classic chart); the cheapest wins: covered price history,
-    // labels, the forecast and the zoom buttons all cost
-    const xR = r.x + r.w - w - 64, yT = r.y + 8, yB = r.y + r.h - h - 10, spots = [];
-    for (const y of [yT, yT + (yB - yT) / 3, yT + 2 * (yB - yT) / 3, yB]) for (const x of [r.x + 8, r.x + 54, r.x + (xR - r.x) * 0.33, r.x + (xR - r.x) * 0.66, xR]) spots.push([x, y]);
-    const cs = inp.candles, step = MAX(1, FLOOR((b - a) / 400)), xNow = f.x(inp.now);
-    const cost = ([x, y], idx) => {
-      let c = idx * 0.01;
-      for (let i = a; i < b; i += step) { const k = cs[i], px = f.x(k.t); if (px < x - 4 || px > x + w + 4) continue; const yh = f.y(k.h), yl = f.y(k.l); if (yl >= y - 4 && yh <= y + h + 4) c += 5; }
-      for (const q of reg) if (!(x + w < q[0] - 4 || q[0] + q[2] < x - 4 || y + h < q[1] - 4 || q[1] + q[3] < y - 4)) c += 200;
-      if (inp.forecast && x + w > xNow) c += 600 * (x + w - MAX(x, xNow)) / w;
-      if (x < r.x + 50 && y + h > r.y + r.h - 120) c += 1000;          // the + / − zoom buttons
-      if (x < xNow + 40 && x + w > xNow - 40 && y + h > r.y + r.h - 36) c += 300;   // the NOW marker
-      return c;
-    };
-    let best = spots[0], bc = Infinity; spots.forEach((s0, i) => { const c = cost(s0, i); if (c < bc) { bc = c; best = s0; } });
-    const [x0, y0] = best; reg.push([x0, y0, w, h]);
-    Draw.round(ctx, x0, y0, w, h, 7); ctx.fillStyle = rgba(Palette.void, 0.8); ctx.fill(); ctx.strokeStyle = rgba('#2A3D62', 0.9); ctx.lineWidth = 0.8; ctx.stroke();
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    order.forEach((k, i) => {
-      const cx = x0 + pad + FLOOR(i / rows) * colW, cy = y0 + pad + (i % rows) * rowH + rowH / 2 - 2, now = k === cur;
-      Draw.dot(ctx, cx + 4.5, cy, now ? 4.5 : 3.8, Rainbow.colors[k]);
-      if (now) Draw.ring(ctx, cx + 4.5, cy, 6.5, '#FFFFFF', 1);
-      ctx.font = Draw.font(size, now ? 800 : 600); ctx.fillStyle = now ? '#FFFFFF' : rgba(Palette.text, 0.82);
-      ctx.fillText(Rainbow.names[k] + (now ? '  ◂ NOW' : ''), cx + dotW, cy + 0.5);
-    });
+    // v2.12.0: a bright line between bands, in the colour of the band above it, so each band reads clearly
+    for (let k = 1; k < 9; k++) {
+      Draw.path(ctx, ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k, fit, t)))]));
+      Draw.stroke(ctx, rgba(Rainbow.colors[k], 0.7), 1);
+    }
   },
   drawFourYear(ctx, f, f4, reg) {
     const sh = 1461 * DAY, T = f4.times; if (T.length < 2 || T[0] + sh >= f.x1) return;
@@ -5095,15 +5060,8 @@ const Chart = {
   drawPrice(ctx, f, inp, a, b) {
     const cs = inp.candles; if (b <= a) return;
     const sec = Tiers[inp.tier].sec, barW = f.rect.w * sec / f.span;
-    const onRainbow = inp.overlays && inp.overlays.has('rainbow') && !!inp.fit;      // v2.13.0
     if (inp.style === 'candles' && barW >= 3) {
       const bw = MAX(1, barW * 0.62);
-      if (onRainbow) {      // v2.13.0: a dark outline under every candle, like the black price line on the classic chart
-        const sh = rgba('#05070D', 0.85); ctx.beginPath();
-        for (let i = a; i < b; i++) { const c = cs[i], x = f.x(c.t + sec / 2); ctx.moveTo(x, f.y(c.h) - 1); ctx.lineTo(x, f.y(c.l) + 1); }
-        Draw.stroke(ctx, sh, 3, null, 'butt'); ctx.fillStyle = sh;
-        for (let i = a; i < b; i++) { const c = cs[i], x = f.x(c.t + sec / 2), yo = f.y(c.o), yc = f.y(c.c); ctx.fillRect(x - bw / 2 - 1, MIN(yo, yc) - 1, bw + 2, MAX(1, ABS(yc - yo)) + 2); }
-      }
       for (const up of [true, false]) {
         const col = up ? Palette.up : Palette.down; ctx.beginPath();
         for (let i = a; i < b; i++) { const c = cs[i]; if ((c.c >= c.o) !== up) continue; const x = f.x(c.t + sec / 2); ctx.moveTo(x, f.y(c.h)); ctx.lineTo(x, f.y(c.l)); }
@@ -5119,11 +5077,8 @@ const Chart = {
       if (lp && xn <= lp[0] + 0.3) pts[pts.length - 1] = [MAX(lp[0], xn), f.y(inp.price)]; else pts.push([xn, f.y(inp.price)]);
     }
     if (pts.length < 2) return;
-    if (onRainbow) { Draw.monotone(ctx, pts); Draw.stroke(ctx, rgba('#05070D', 0.9), 4.5); }      // v2.13.0: dark outline, no area tint over the bands
-    else {
-      Draw.monotone(ctx, pts); ctx.lineTo(pts[pts.length - 1][0], f.rect.y + f.rect.h); ctx.lineTo(pts[0][0], f.rect.y + f.rect.h); ctx.closePath();
-      const g = ctx.createLinearGradient(0, f.rect.y, 0, f.rect.y + f.rect.h); g.addColorStop(0, rgba(Palette.btc, 0.26)); g.addColorStop(1, rgba(Palette.btc, 0)); ctx.fillStyle = g; ctx.fill();
-    }
+    Draw.monotone(ctx, pts); ctx.lineTo(pts[pts.length - 1][0], f.rect.y + f.rect.h); ctx.lineTo(pts[0][0], f.rect.y + f.rect.h); ctx.closePath();
+    const g = ctx.createLinearGradient(0, f.rect.y, 0, f.rect.y + f.rect.h); g.addColorStop(0, rgba(Palette.btc, 0.26)); g.addColorStop(1, rgba(Palette.btc, 0)); ctx.fillStyle = g; ctx.fill();
     Draw.monotone(ctx, pts); Draw.glow(ctx, Palette.btc, 1.6);
   },
   drawEMAs(ctx, f, t, a, b) {
@@ -5266,15 +5221,7 @@ const Chart = {
   drawAxes(ctx, f, inp, pt, tt, reveal) {
     // v2.0: no axis column — faint price labels float inside the right edge, time labels under the plot
     const R = f.rect, lastY = [];
-    const onRainbow = inp.overlays && inp.overlays.has('rainbow') && !!inp.fit;      // v2.13.0: dark backing over the solid bands
-    for (const p of pt) {
-      const y = f.y(p); if (y < R.y + 10 || y > R.y + R.h - 10 || lastY.some((q) => ABS(q - y) < 16)) continue; lastY.push(y);
-      if (onRainbow) {
-        ctx.font = Draw.font(8.5, 600); const tw = ctx.measureText(axisLabel(p)).width, hh = 8.5 + CR.textBoost;
-        Draw.round(ctx, R.x + R.w - 8 - tw - 4, y - 2 - hh - 2, tw + 8, hh + 4, 4); ctx.fillStyle = rgba(Palette.void, 0.72); ctx.fill();
-      }
-      Draw.label(ctx, axisLabel(p), R.x + R.w - 8, y - 2, 1, 1, onRainbow ? rgba('#E6EDF7', 0.92) : rgba('#B4C2DA', 0.55), 8.5, 600);
-    }
+    for (const p of pt) { const y = f.y(p); if (y < R.y + 10 || y > R.y + R.h - 10 || lastY.some((q) => ABS(q - y) < 16)) continue; lastY.push(y); Draw.label(ctx, axisLabel(p), R.x + R.w - 8, y - 2, 1, 1, rgba('#B4C2DA', 0.55), 8.5, 600); }
     let lastX = -Infinity; const minGap = R.w < 500 ? 70 : 84;
     for (const t of tt) { const x = f.x(t.t); if (x < R.x + 22 || x > R.x + R.w - 22 || x - lastX <= minGap) continue; lastX = x; Draw.label(ctx, t.label, x, R.y + R.h + 12, 0.5, 0.5, t.major ? rgba(Palette.text, 0.8) : rgba('#B4C2DA', 0.6), 8.5, t.major ? 700 : 600); }
   },
@@ -6697,7 +6644,7 @@ const App = {
   // ── status, toast, loading ──
   renderStatus() {
     const m = this.market, srcs = Object.entries(Net.status).map(([k, v]) => `<span style="color:${v.ok ? 'var(--dim)' : 'var(--down)'}">${v.ok ? '●' : '○'} ${k}</span>`).join(' ');
-    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.13 · not financial advice</span>`;
+    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.14 · not financial advice</span>`;
   },
   toast(text, color = Palette.amber) {
     const t = $('toast'); t.innerHTML = `<span style="color:${color};font-weight:700">◆</span> ${esc(text)}`; t.classList.add('show');
