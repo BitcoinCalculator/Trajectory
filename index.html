@@ -399,7 +399,7 @@ canvas.mini { width: 100%; display: block; }
   </div>
 </div>
 <script>
-// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.9.0 · log: Trajectory_Web_CHANGELOG.json
+// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.11.0 · log: Trajectory_Web_CHANGELOG.json
 // One self-contained page: no build step, no server, no account. Data lives in this browser (IndexedDB, with a
 // localStorage fallback) and the learning catches up on the time the page was closed. Not financial advice.
 'use strict';
@@ -6638,7 +6638,7 @@ const App = {
   // ── status, toast, loading ──
   renderStatus() {
     const m = this.market, srcs = Object.entries(Net.status).map(([k, v]) => `<span style="color:${v.ok ? 'var(--dim)' : 'var(--down)'}">${v.ok ? '●' : '○'} ${k}</span>`).join(' ');
-    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.9 · not financial advice</span>`;
+    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.11 · not financial advice</span>`;
   },
   toast(text, color = Palette.amber) {
     const t = $('toast'); t.innerHTML = `<span style="color:${color};font-weight:700">◆</span> ${esc(text)}`; t.classList.add('show');
@@ -6793,6 +6793,80 @@ function drawHero(cv, t) {
   Draw.dot(c, x, y, 3.5, '#FFFFFF');
   if (pP >= 0.999) { const [tx, ty] = P(1, curve(1)); Draw.ring(c, tx, ty, 6, rgba(Palette.cyan, 0.8), 1.2); Draw.dot(c, tx, ty, 3, Palette.cyan); }
 }
+
+// ══════════════════════════════════════════════════════════════
+// STAY AWAKE (v2.10.0 · v2.11.0 backup) — while this page is open and on screen, the phone or computer does not dim,
+// lock or sleep, the way a video page keeps it awake.
+// 1. Screen Wake Lock API (Chrome / Edge / Opera 84+, Chrome & Firefox for Android, Samsung Internet 14+, Safari &
+//    iPhone 16.4+, Firefox 126+). Browsers drop it whenever the page is hidden; it is asked for again on return.
+//    Safari only grants it from a tap or key press, so every tap / key / click asks again while it is not held.
+// 2. v2.11.0 backup for everything else (older phones, in-app browsers such as Facebook / Instagram / TikTok, iPhone
+//    home-screen apps before iOS 18.4, older Samsung Internet): a tiny silent, looping, invisible video — browsers keep
+//    the screen on while a video plays. Used only when 1 is missing, or refused even right after a tap; stopped as
+//    soon as 1 holds. Silent, no sound track, never shown, never in the way of taps; paused while the page is hidden.
+// ══════════════════════════════════════════════════════════════
+const StayAwake = {
+  lock: null, pending: false, supported: false, video: null, gestureFails: 0,
+  MP4: 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANJbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAJxAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAnN0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAJxAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAACcQAAAAAAABAAAAAAHrbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAACgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABlm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAVZzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAe/+EAFWdCwB7aewEQAAADABAAAAMAIPFi6gEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAACTAAAAkwAAAAYc3R0cwAAAAAAAAABAAAACgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAAAo8AAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAADeQAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAALobWRhdAAAAnkGBf//ddxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0xIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxIG1lPWhleCBzdWJtZT0yIHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTAgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0wIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PTAgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0xMCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBr///w9FAAFXn4AAAAAFQZogGvUAAAAFQZpAGvUAAAAFQZpgGvUAAAAFQZqAGvUAAAAFQZqgGvUAAAAFQZrAGvUAAAAFQZrgGvUAAAAFQZsAGfUAAAAFQZsgGPU=',
+  WEBM: 'data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALeEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggLI7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiEDDiAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYhj9zdJSv748JyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYhj9zdJSv748GfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MTAuMDAwMDAwMDAwAB9DtnVAr+eBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiZhIgCAgAMDWAA/v+rUICjmYED6ACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYEH0ACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYELuACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYEPoACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYETiACxAQABEBAAGAAwP/QMAAAA/v+rUIAfQ7Z17+eCF3CjmYEAAACxAQABEBAAGAAwP/QMAAAA/v+rUICjmIED6ACRAQABEBAUYADA/9AwAAD+/6tQgKOZgQfQALEBAAEQEAAYADA/9AwAAAD+/6tQgKOZgQu4ALEBAAEQEAAYADA/9AwAAAD+/6tQgBxTu2uRu4+zgQC3iveBAfGCAZ/wgQM=',
+  start() {
+    this.supported = typeof navigator !== 'undefined' && 'wakeLock' in navigator && !!navigator.wakeLock && typeof navigator.wakeLock.request === 'function';
+    const onGesture = () => this.request(true), onShow = () => this.request(false);
+    for (const ev of ['pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(ev, onGesture, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') onShow(); else this.pauseVideo(); });
+    addEventListener('pageshow', onShow); addEventListener('focus', onShow);
+    this.request(false);
+  },
+  get held() { return !!this.lock && !this.lock.released; },
+  get videoOn() { return !!this.video && !this.video.paused; },
+  get mode() { return this.held ? 'wake-lock' : (this.videoOn ? 'video' : 'off'); },
+  async request(fromGesture) {
+    if (document.visibilityState !== 'visible') return;
+    if (!this.supported) { this.playVideo(); return; }                    // no API at all: the backup right away
+    if (this.held) { this.stopVideo(); return; }
+    if (this.pending) return;
+    this.pending = true;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      this.lock = l; this.gestureFails = 0;
+      l.addEventListener('release', () => { if (this.lock === l) this.lock = null; });
+      if (document.visibilityState !== 'visible') { l.release().catch(() => {}); this.lock = null; }   // hidden meanwhile
+      else this.stopVideo();
+    } catch (e) {
+      this.lock = null;
+      // refused even straight after a tap → this browser won't grant it here (in-app browser, home-screen app, policy):
+      // use the backup. Refused with no tap yet (Safari) → just wait for the first tap.
+      if (fromGesture && ++this.gestureFails >= 1) this.playVideo();
+      else if (this.video) this.playVideo();
+    } finally { this.pending = false; }
+  },
+  makeVideo() {
+    if (this.video) return this.video;
+    const v = document.createElement('video');
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('loop', '');
+    v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1'); v.setAttribute('title', 'keep screen awake');
+    v.setAttribute('disableremoteplayback', ''); v.setAttribute('preload', 'auto');
+    v.muted = true; v.loop = true; v.playsInline = true; v.controls = false; v.disablePictureInPicture = true;
+    // on screen (browsers only keep the screen on for a video in view) but 1 px and invisible, under everything, untouchable
+    v.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1;border:0;margin:0;padding:0;';
+    for (const [src, type] of [[this.WEBM, 'video/webm'], [this.MP4, 'video/mp4']]) { const so = document.createElement('source'); so.src = src; so.type = type; v.appendChild(so); }
+    // belt and braces for browsers that stop a loop at the end anyway
+    v.addEventListener('ended', () => { try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {} });
+    (document.body || document.documentElement).appendChild(v);
+    return (this.video = v);
+  },
+  playVideo() {
+    if (document.visibilityState !== 'visible') return;
+    try { const v = this.makeVideo(); if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+  },
+  pauseVideo() { try { if (this.video && !this.video.paused) this.video.pause(); } catch (e) {} },
+  stopVideo() {
+    if (!this.video) return;
+    try { this.video.pause(); this.video.remove(); } catch (e) {}
+    this.video = null;
+  }
+};
+try { if (document.body) StayAwake.start(); else window.addEventListener('DOMContentLoaded', () => { try { StayAwake.start(); } catch (e) {} }); } catch (e) { /* never let this stop the page */ }
 
 window.addEventListener('DOMContentLoaded', () => { App.start().catch((e) => { console.error(e); App.loading('SOMETHING WENT WRONG — PLEASE RELOAD'); }); });
 
