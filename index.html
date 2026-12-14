@@ -151,6 +151,11 @@ header.topbar { display: flex; align-items: center; gap: 12px; padding: calc(8px
 .ladder.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 .gcard .gchev::after { content: ''; position: absolute; inset: -7px; }
 .gcard .short { display: none; }
+/* v2.15: every timeframe AND "Any date" always in view — one row of 8 on wide screens, 4 × 2 everywhere else
+   (sideways phones, tablets and smaller windows used to cut "Any date" off the right edge) */
+.ladder { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+.ladder .gcard { width: auto; min-width: 0; }
+@media (max-width: 1259px) { .ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .lcard { flex: none; width: 124px; padding: 10px; border-radius: 12px; background: rgba(10,17,32,.78); border: .8px solid var(--stroke); cursor: pointer; text-align: left; scroll-snap-align: start;
   transition: transform .25s cubic-bezier(.3,1.4,.5,1), box-shadow .25s, background .2s, border-color .2s; }
 .lcard:hover { transform: translateY(-2px); box-shadow: 0 0 10px rgba(34,211,238,.18); background: rgba(10,17,32,.95); }
@@ -182,6 +187,29 @@ header.topbar { display: flex; align-items: center; gap: 12px; padding: calc(8px
 /* v2.6: Views (Mac) — always in reach */
 .bar.views { padding: 0 var(--gutter) 6px; }
 .chip.view { font-weight: 800; letter-spacing: 1px; }
+/* v2.15: Views as tiles, close to the timeframe boxes in size; the Layers & indicators tile sits in the same row */
+.viewgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 4px var(--gutter) 8px; }
+.viewgrid .bar.views { display: contents; } .viewgrid .bar.views .lbl { display: none; }
+.vtile { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; min-width: 0; min-height: 70px; margin: 0; padding: 10px 11px 9px; border-radius: 13px;
+  background: rgba(10,17,32,.78); border: .8px solid var(--stroke); color: var(--text); cursor: pointer; text-align: left; overflow: hidden;
+  transition: transform .25s cubic-bezier(.3,1.4,.5,1), box-shadow .25s, background .2s, border-color .2s; }
+.vtile::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tint, #22D3EE) 16%, transparent), transparent 60%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.vtile:hover { box-shadow: 0 0 12px color-mix(in srgb, var(--tint, #22D3EE) 28%, transparent); background: rgba(10,17,32,.95); border-color: color-mix(in srgb, var(--tint, #22D3EE) 55%, transparent); }
+.vtile:hover::before { opacity: 1; } .vtile:active { transform: scale(.96); }
+.vtile .vi { position: absolute; top: 9px; left: 10px; width: 18px; height: 18px; color: var(--tint, var(--dim)); opacity: .9; } .vtile .vi svg { width: 100%; height: 100%; }
+.vtile b { font: 900 12.5px var(--round); letter-spacing: 1.2px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.vtile .vs { font: 600 9px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.vtile.on { background: color-mix(in srgb, var(--tint) 14%, rgba(10,17,32,.9)); border: 1.4px solid var(--tint); box-shadow: 0 0 14px color-mix(in srgb, var(--tint) 45%, transparent); }
+.vtile.on::before { opacity: 1; } .vtile.on b { color: var(--tint); } .vtile.on .vs { color: var(--dim); }
+.vtile .dot { position: absolute; top: 10px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 8px var(--tint); }
+.toolsbtn.vtile { --tint: #A78BFA; letter-spacing: 0; } .toolsbtn.vtile .vchev { position: absolute; top: 9px; right: 9px; width: 14px; height: 14px; color: var(--dim); transition: transform .3s; }
+.toolsbtn.vtile.open .vi svg { transform: none; }
+.toolsbtn.vtile.open { border-color: var(--tint); box-shadow: 0 0 12px color-mix(in srgb, var(--tint) 35%, transparent); } .toolsbtn.vtile.open .vchev { transform: rotate(180deg); }
+/* the layer / indicator chips inside: bigger, easier to hit */
+.toolsbody .chip { font-size: 11.5px; padding: 8px 13px; letter-spacing: .7px; } .toolsbody .bar { gap: 7px; } .toolsbody .bar .lbl { font-size: 10px; min-width: 92px; }
+@media (max-width: 899px) { .viewgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .viewgrid { gap: 6px; } .vtile { min-height: 62px; padding: 8px 8px 7px; border-radius: 11px; } .vtile b { font-size: 10.5px; letter-spacing: .2px; text-overflow: clip; } .vtile .vs { font-size: 8px; white-space: normal; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .vtile .vi { top: 7px; left: 8px; width: 15px; height: 15px; }
+  .toolsbody .chip { font-size: 10.5px; padding: 7px 10px; } .toolsbody .bar .lbl { min-width: 0; flex-basis: 100%; } }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 10px; color: var(--dim); }
 .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .legend .hint { font: 9.5px var(--mono); color: var(--faint); width: 100%; }
@@ -233,6 +261,39 @@ table.t td { text-align: right; padding: 3.5px 4px; border-top: .8px solid rgba(
 .btn:hover { border-color: var(--cyan); }
 .btn.warn:hover { border-color: var(--down); }
 canvas.mini { width: 100%; display: block; }
+/* v2.15: small charts open full-screen */
+.zwrap { position: relative; cursor: zoom-in; border-radius: 10px; transition: box-shadow .25s, background .25s; }
+.zwrap:hover { background: rgba(34,211,238,.04); box-shadow: 0 0 0 1px rgba(34,211,238,.25); }
+.zbtn { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: rgba(7,11,21,.82); border: .8px solid var(--stroke); color: var(--dim); font: 800 9px var(--mono); letter-spacing: .8px; pointer-events: none; }
+.zbtn svg { width: 11px; height: 11px; } .zwrap:hover .zbtn { color: var(--cyan); border-color: rgba(34,211,238,.5); }
+.badge[data-zoom] { cursor: zoom-in; transition: box-shadow .2s; } .badge[data-zoom]:hover { box-shadow: 0 0 0 1px rgba(34,211,238,.35); }
+.zoomsheet { position: fixed; inset: 0; z-index: 60; background: rgba(3,5,10,.74); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); opacity: 0; pointer-events: none; transition: opacity .28s; }
+.zoomsheet.open { opacity: 1; pointer-events: auto; }
+.zpanel { position: absolute; inset: max(16px, var(--safeT)) max(16px, var(--safeR, 16px)) max(16px, var(--safeB)) max(16px, var(--safeL)); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(16,27,48,.96), rgba(7,11,21,.97)); border: 1px solid color-mix(in srgb, var(--tint, #22D3EE) 45%, transparent);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 0 40px color-mix(in srgb, var(--tint, #22D3EE) 22%, transparent), 0 30px 80px rgba(0,0,0,.6);
+  transform: scale(.9); opacity: 0; transition: transform .38s cubic-bezier(.2,1.2,.35,1), opacity .25s; }
+.zoomsheet.open .zpanel { transform: none; opacity: 1; }
+.zhead { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; border-bottom: .8px solid rgba(28,42,69,.8); }
+.zicon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--tint) 30%, transparent); }
+.zicon svg { width: 18px; height: 18px; } .ztitles { flex: 1; min-width: 0; }
+.ztitles h3 { margin: 0; font: 900 16px var(--round); letter-spacing: 1px; color: var(--text); } .ztitles div { font: 600 10px var(--mono); color: var(--dim); margin-top: 2px; }
+.zclose { width: 34px; height: 34px; flex: none; border-radius: 50%; border: .8px solid var(--stroke); background: rgba(16,27,48,.9); color: var(--dim); font: 800 14px var(--mono); cursor: pointer; }
+.zclose:hover { color: var(--text); border-color: var(--tint); }
+.zbody { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 12px 16px 16px; }
+.zchart { position: relative; flex: 1; min-width: 0; min-height: 0; } .zchart canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.zchart.scrollx { overflow: auto; -webkit-overflow-scrolling: touch; } .zchart.scrollx canvas { position: relative; inset: auto; touch-action: pan-x pan-y; }
+.ztip { min-width: 150px; }
+.zside { width: 300px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.zcard { background: rgba(10,17,32,.7); border: .8px solid var(--stroke); border-radius: 12px; padding: 10px 12px; }
+.zcard h4 { margin: 0 0 6px; font: 800 9.5px var(--mono); letter-spacing: 1.3px; color: var(--faint); text-transform: uppercase; }
+.zcard .row { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--dim); padding: 2px 0; } .zcard .row b { color: var(--text); font: 700 11.5px var(--mono); text-align: right; }
+body.zooming { overflow: hidden; }
+@media (max-width: 899px) {
+  .zbody { flex-direction: column; overflow-y: auto; } .zchart { flex: none; height: min(68vh, 560px); } .zside { width: auto; overflow: visible; }
+  .zpanel { inset: max(8px, var(--safeT)) max(8px, var(--safeR, 8px)) max(8px, var(--safeB)) max(8px, var(--safeL)); border-radius: 16px; }
+}
+@media (orientation: landscape) and (max-height: 560px) { .zbody { flex-direction: row; } .zchart { height: auto; flex: 1; } .zside { width: 240px; overflow-y: auto; } .zhead { padding: 8px 12px 6px; } }
 .turn { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-top: .8px solid rgba(28,42,69,.55); font-size: 11px; gap: 8px; }
 .turn .tg { font: 800 9px var(--mono); padding: 2px 6px; border-radius: 999px; }
 .meter { position: relative; height: 8px; border-radius: 5px; background: rgba(28,42,69,.8); margin: 6px 0 4px; }
@@ -240,6 +301,18 @@ canvas.mini { width: 100%; display: block; }
 .meter .f { position: absolute; top: 0; bottom: 0; border-radius: 5px; transition: left .6s, width .6s; }
 .meter .cap { position: absolute; top: -2px; bottom: -2px; border: 1px dashed rgba(255,196,107,.55); border-radius: 5px; }
 .state { font: 800 8.5px var(--mono); letter-spacing: .6px; padding: 2px 6px; border-radius: 999px; }
+/* v2.15: the report card — Accuracy % */
+.acchero { display: flex; align-items: center; gap: 12px; padding: 4px 0 10px; }
+.acchero svg { flex: none; } .accbig { font: 900 30px var(--round); letter-spacing: -.5px; min-width: 74px; text-shadow: 0 0 18px currentColor; }
+.accrow { padding: 9px 0; border-top: .8px solid rgba(28,42,69,.6); }
+.acchd { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; } .acchd .n { flex: 1; } .acchd .w { font: 9.5px var(--mono); color: var(--faint); }
+.accpct { font: 900 13px var(--round); padding: 2px 9px; border-radius: 999px; border: 1px solid; min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.accbar { position: relative; height: 4px; border-radius: 3px; background: rgba(28,42,69,.9); margin: 7px 0 6px; }
+.accbar div { height: 100%; border-radius: 3px; transition: width .6s cubic-bezier(.3,1,.4,1); } .accbar i { position: absolute; top: -2px; width: 1px; height: 8px; background: rgba(180,194,218,.35); }
+.accparts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.accp { background: rgba(16,27,48,.55); border: .8px solid rgba(28,42,69,.8); border-radius: 8px; padding: 5px 7px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.accrow .d { font-size: 10px; color: var(--dim); margin-top: 5px; line-height: 1.4; }
+.accp span { font: 700 8.5px var(--mono); color: var(--faint); letter-spacing: .4px; text-transform: uppercase; } .accp b { font: 800 13px var(--round); } .accp i { font: 8.5px var(--mono); color: var(--faint); font-style: normal; }
 
 /* status bar */
 .status { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px var(--gutter) 16px; font: 9.5px var(--mono); color: var(--faint); }
@@ -370,8 +443,8 @@ canvas.mini { width: 100%; display: block; }
     <div class="ladder" id="ladder" aria-label="Forecast timeframes"></div>
   </section>
   <section class="section">
-    <div class="bar views" id="viewBar"></div>
-    <button class="toolsbtn" id="toolsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span id="toolsLbl">LAYERS &amp; INDICATORS</span></button>
+    <div class="viewgrid"><div class="bar views" id="viewBar"></div>
+    <button class="toolsbtn vtile" id="toolsBtn" title="Every layer and indicator pane, one by one"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><b id="toolsLbl">LAYERS</b><span class="vs" id="toolsSub">&amp; indicators</span><svg class="vchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <div class="toolsbody" id="toolsBody"><div class="bar" id="layerBar"></div><div class="bar" id="paneBar"></div><div class="legend" id="legend"></div></div>
   </section>
   <section class="section panels">
@@ -398,8 +471,12 @@ canvas.mini { width: 100%; display: block; }
     </div>
   </div>
 </div>
+<div class="zoomsheet" id="zoomSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="zTitle">
+  <div class="zpanel"><div class="zhead"><span class="zicon" id="zIcon"></span><div class="ztitles"><h3 id="zTitle"></h3><div id="zSub"></div></div><button class="zclose" id="zClose" aria-label="Close" title="Close (Esc)">✕</button></div>
+  <div class="zbody"><div class="zchart"><canvas id="zCanvas"></canvas><div class="hovercard ztip" id="zTip"></div></div><div class="zside" id="zSide"></div></div></div>
+</div>
 <script>
-// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.14.0 · log: Trajectory_Web_CHANGELOG.json
+// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.15.0 · log: Trajectory_Web_CHANGELOG.json
 // One self-contained page: no build step, no server, no account. Data lives in this browser (IndexedDB, with a
 // localStorage fallback) and the learning catches up on the time the page was closed. Not financial advice.
 'use strict';
@@ -3335,7 +3412,7 @@ const AccuracyPoints = {
 };
 function AccuracyPointsColor(p) { return p >= 60 ? Palette.up : p >= 50 ? Palette.cyan : p >= 40 ? Palette.amber : Palette.down; }
 const LiveTally = {
-  fresh: () => ({ n: 0, count: 0, dir: 0, dirN: 0, in80: 0, in50: 0, crps: 0, crpsRW: 0, ptsSum: 0, ptsN: 0, ptsCount: 0, crpsPts: 0, crpsRef: 0 }),
+  fresh: () => ({ n: 0, count: 0, dir: 0, dirN: 0, in80: 0, in50: 0, crps: 0, crpsRW: 0, ptsSum: 0, ptsN: 0, ptsCount: 0, crpsPts: 0, crpsRef: 0, ptsWin: 0 }),
   add(t, r, actual, rate) {
     const sdS = MAX(r.sd, 1e-6), zD = pzOf(Object.assign({ m: r.logMedian, sd: sdS }, r.shown || {}), actual), x0 = LN(MAX(r.p0, 1e-9)), y = LN(MAX(actual, 1e-9));
     t.n += rate; t.count++;
@@ -3344,7 +3421,7 @@ const LiveTally = {
     t.crps += rate * crpsNormal(y, r.logMedian, sdS); t.crpsRW += rate * crpsNormal(y, x0, sdS);
     if (r.refSd > 0) {                                                       // v2.9: accuracy points (forecasts from v2.9 on)
       const cm = crpsNormal(y, r.logMedian, sdS), cr = crpsNormal(y, x0, r.refSd), p = AccuracyPoints.of(cm, cr);
-      if (p !== null) { t.ptsSum = (t.ptsSum || 0) + rate * p; t.ptsN = (t.ptsN || 0) + rate; t.ptsCount = (t.ptsCount || 0) + 1; t.crpsPts = (t.crpsPts || 0) + rate * cm; t.crpsRef = (t.crpsRef || 0) + rate * cr; }
+      if (p !== null) { t.ptsSum = (t.ptsSum || 0) + rate * p; t.ptsN = (t.ptsN || 0) + rate; t.ptsCount = (t.ptsCount || 0) + 1; t.crpsPts = (t.crpsPts || 0) + rate * cm; t.crpsRef = (t.crpsRef || 0) + rate * cr; if (p > 50) t.ptsWin = (t.ptsWin || 0) + rate; }   // v2.15: wins vs the yardstick
     }
     return t;
   },
@@ -3356,8 +3433,11 @@ const LiveTally = {
   points: (t) => (t.ptsN > 0 ? t.ptsSum / t.ptsN : null),
   /** CRPS gain over the yardstick — the closeness-and-tightness skill behind the points. */
   sharpSkill: (t) => (t.ptsN > 0 && t.crpsRef > 1e-12 ? 1 - t.crpsPts / t.crpsRef : null),
+  /** v2.15: share of scored checks that landed closer than "no change" (points above 50). */
+  winRate: (t) => (t.ptsN > 0 && isNum(t.ptsWin) ? t.ptsWin / t.ptsN : null),
 };
-/** v2.4 (Mac v2.17 / v2.23): how well the forecasts have done, graded per timeframe (0–100, then A+ … F).
+/** v2.4 (Mac v2.17 / v2.23): how well the forecasts have done, graded per timeframe (0–100). v2.15: shown as one Accuracy %
+ *  (the same 0–100 score; the letters are gone from the website).
  *  · beats "no change" (CRPS skill): 45 pts — −5 % → 0, 0 % → 15, +8 % or better → 45
  *  · direction right: 30 pts — 45 % → 0, 50 % → 10, 65 % or better → 30
  *  · honest range (80 % range holds 80 % of outcomes): 25 pts — perfect → 25, ±20 points off → 0
@@ -3930,6 +4010,15 @@ const Crowd = {
 };
 
 /** The desktop's Views: one click sets a coherent group of layers (and the indicator pane); views stack; CLEAN clears everything. */
+/** v2.15: the tile icon and one-line description of each view. */
+const ViewIcons = {
+  clean: ['<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.7 1.7.8-1.7.8L19 20l-.8-1.7-1.7-.8 1.7-.8z"/>', 'price & cone only'],
+  cycles: ['<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>', 'halvings · 4Y floor'],
+  valuation: ['<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>', 'power law · floors'],
+  rainbow: ['<path d="M3 17a9 9 0 0 1 18 0"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M10 17a2 2 0 0 1 4 0"/>', '9 valuation bands'],
+  trader: ['<path d="M6 4v16M4 8h4v8H4zM12 3v18M10 6h4v6h-4zM18 5v14M16 10h4v6h-4z"/>', 'EMAs · S/R · RSI'],
+  flow: ['<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>', 'walls · liquidations'],
+};
 const ChartViews = [
   { key: 'clean', label: 'CLEAN', overlays: [], pane: null, help: 'Clear everything: price, projection and cone only' },
   { key: 'cycles', label: 'CYCLES', overlays: ['cycles', 'halvings', 'fourYear', 'milestones'], pane: null, help: 'Bull / bear cycles, halvings, the 4-year floor and the milestones' },
@@ -4914,23 +5003,56 @@ const Chart = {
     const from = MAX(f.x0, PowerLaw.genesis + 60 * DAY); if (from >= f.x1) return;
     const top = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qHigh), 160, from), bot = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qLow), 160, from), mid = Chart.sampleFn(f, fit.fair, 160, from);
     if (mid.length < 2) return;
-    Draw.path(ctx, top.concat(bot.slice().reverse())); ctx.closePath(); ctx.fillStyle = rgba(Palette.cPowerLaw, 0.045); ctx.fill();
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    Draw.path(ctx, mid); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.14), 7);
-    Draw.path(ctx, top); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.08), 5); Draw.path(ctx, bot); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.08), 5);
-    ctx.restore();
-    Draw.path(ctx, top); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.7), 1.6, [3, 4]); Draw.path(ctx, bot); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.7), 1.6, [3, 4]);
-    Draw.path(ctx, mid); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.95), 2.2, [8, 4]);
+    // v2.15: only the faint channel and a quiet base line here; the neon laser (colour drifting over time, a pulse of light
+    // running along the fair line) is drawn on the FX layer every frame — Chart.drawPowerLawLaser. Labels: space reserved here.
+    const g = ctx.createLinearGradient(0, f.rect.y, 0, f.rect.y + f.rect.h); g.addColorStop(0, rgba('#8B5CF6', 0.05)); g.addColorStop(1, rgba('#22D3EE', 0.035));
+    Draw.path(ctx, top.concat(bot.slice().reverse())); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    Draw.path(ctx, top); Draw.stroke(ctx, rgba('#C7D2FE', 0.16), 1); Draw.path(ctx, bot); Draw.stroke(ctx, rgba('#C7D2FE', 0.16), 1); Draw.path(ctx, mid); Draw.stroke(ctx, rgba('#E0E7FF', 0.22), 1.2);
     const lm = mid[mid.length - 1], lt = top[top.length - 1];
-    Draw.label(ctx, 'POWER-LAW FAIR', lm[0] - 6, lm[1] - 8, 1, 1, rgba(Palette.cPowerLaw, 0.9), 9, 700, reg);
-    if (lt) Draw.label(ctx, 'POWER-LAW HIGH', lt[0] - 6, lt[1] - 6, 1, 1, rgba(Palette.cPowerLaw, 0.75), 8.5, 700, reg);
+    Draw.label(ctx, 'POWER-LAW FAIR', lm[0] - 6, lm[1] - 8, 1, 1, 'rgba(0,0,0,0)', 9, 700, reg);
+    if (lt) Draw.label(ctx, 'POWER-LAW HIGH', lt[0] - 6, lt[1] - 6, 1, 1, 'rgba(0,0,0,0)', 8.5, 700, reg);
+  },
+  /** v2.15: the laser colour — a slow drift through violet, magenta, cyan, electric blue and lime (about a minute a lap). */
+  laserColor(time, offset = 0) {
+    const stops = ['#A78BFA', '#E879F9', '#22D3EE', '#60A5FA', '#BEF264'], per = 12, x = ((time + offset) / per) % stops.length, i = FLOOR(x), fr = x - i;
+    return mixHex(stops[i], stops[(i + 1) % stops.length], easeInOut(fr));
+  },
+  laser(ctx, pts, col, w, core) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    Draw.path(ctx, pts); Draw.stroke(ctx, rgba(col, 0.05), w * 9); Draw.stroke(ctx, rgba(col, 0.12), w * 4.5); Draw.stroke(ctx, rgba(col, 0.38), w * 2);
+    ctx.restore();
+    Draw.path(ctx, pts); Draw.stroke(ctx, rgba(col, 0.95), w);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; Draw.path(ctx, pts); Draw.stroke(ctx, rgba('#FFFFFF', core), MAX(0.5, w * 0.42)); ctx.restore();
+  },
+  /** v2.15: the power law as neon lasers on the FX layer. */
+  drawPowerLawLaser(ctx, f, inp, time, moving) {
+    const fit = inp.fit, from = MAX(f.x0, PowerLaw.genesis + 60 * DAY); if (from >= f.x1) return;
+    const top = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qHigh), 140, from), bot = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qLow), 140, from), mid = Chart.sampleFn(f, fit.fair, 160, from);
+    if (mid.length < 2) return;
+    const col = Chart.laserColor(time), col2 = Chart.laserColor(time, 4);
+    Chart.laser(ctx, top, col2, 1.1, 0.35); Chart.laser(ctx, bot, col2, 1.1, 0.35); Chart.laser(ctx, mid, col, 1.7, 0.75);
+    if (moving) {          // a pulse of light running along the fair line every 7 s
+      const n = mid.length, k = FLOOR(((time % 7) / 7) * (n + 18)) - 9, seg = mid.slice(MAX(0, k - 12), MIN(n, k + 1));
+      if (seg.length > 1) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        Draw.path(ctx, seg); Draw.stroke(ctx, rgba(col, 0.35), 9); Draw.stroke(ctx, rgba('#FFFFFF', 0.75), 2.2);
+        const hd = seg[seg.length - 1]; Draw.radial(ctx, hd[0], hd[1], 14, [[0, rgba('#FFFFFF', 0.85)], [0.3, rgba(col, 0.5)], [1, rgba(col, 0)]]);
+        ctx.restore();
+      }
+    }
+    if (isNum(inp.plFloorResid)) {
+      const fl = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + inp.plFloorResid), 120, MAX(f.x0, PowerLaw.fitStart));
+      if (fl.length > 1) { ctx.save(); ctx.setLineDash([10, 3, 2, 3]); Chart.laser(ctx, fl, col2, 1.3, 0.4); ctx.restore(); ctx.setLineDash([]); }
+    }
+    const lm = mid[mid.length - 1], lt = top[top.length - 1];
+    Draw.label(ctx, 'POWER-LAW FAIR', lm[0] - 6, lm[1] - 8, 1, 1, col, 9, 700);
+    if (lt) Draw.label(ctx, 'POWER-LAW HIGH', lt[0] - 6, lt[1] - 6, 1, 1, rgba(col2, 0.85), 8.5, 700);
   },
   drawPLFloor(ctx, f, fit, r, reg) {
     const from = MAX(f.x0, PowerLaw.fitStart); if (from >= f.x1) return;
     const pts = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + r), 120, from); if (pts.length < 2) return;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; Draw.path(ctx, pts); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.18), 8); ctx.restore();
-    Draw.path(ctx, pts); Draw.stroke(ctx, rgba(Palette.cPowerLaw, 0.95), 2.2, [10, 3, 2, 3]);
-    const l = pts[pts.length - 1]; Draw.label(ctx, 'POWER-LAW FLOOR', l[0] - 6, l[1] + 6, 1, 0, rgba(Palette.cPowerLaw, 0.85), 9, 700, reg);
+    Draw.path(ctx, pts); Draw.stroke(ctx, rgba('#C7D2FE', 0.2), 1.2, [10, 3, 2, 3]);       // v2.15: the laser is on the FX layer
+    const l = pts[pts.length - 1]; Draw.label(ctx, 'POWER-LAW FLOOR', l[0] - 6, l[1] + 6, 1, 0, rgba('#C7D2FE', 0.85), 9, 700, reg);
   },
   drawRainbow(ctx, f, fit) {
     if (!(fit.sd > 0)) return;
@@ -4941,9 +5063,14 @@ const Chart = {
       Draw.path(ctx, hi.concat(lo.reverse())); ctx.closePath(); ctx.fillStyle = rgba(Rainbow.colors[k], 0.34); ctx.fill();   // v2.12.0: was 0.13
     }
     // v2.12.0: a bright line between bands, in the colour of the band above it, so each band reads clearly
-    for (let k = 1; k < 9; k++) {
-      Draw.path(ctx, ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k, fit, t)))]));
-      Draw.stroke(ctx, rgba(Rainbow.colors[k], 0.7), 1);
+    // v2.15: …now neon tubes — a soft halo, the coloured line and a white-hot core; the outer rims glow the most
+    for (let k = 0; k <= 9; k++) {
+      const col = Rainbow.colors[MIN(8, k)], rim = k === 0 || k === 9, pts = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(k, fit, t)))]);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      Draw.path(ctx, pts); Draw.stroke(ctx, rgba(col, rim ? 0.10 : 0.07), rim ? 12 : 8); Draw.stroke(ctx, rgba(col, rim ? 0.28 : 0.2), rim ? 4 : 3);
+      ctx.restore();
+      Draw.path(ctx, pts); Draw.stroke(ctx, rgba(col, rim ? 0.95 : 0.8), rim ? 1.4 : 1);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; Draw.path(ctx, pts); Draw.stroke(ctx, rgba('#FFFFFF', rim ? 0.4 : 0.22), 0.5); ctx.restore();
     }
   },
   drawFourYear(ctx, f, f4, reg) {
@@ -5486,6 +5613,8 @@ const Chart = {
       Draw.round(ctx, x - 36, R.y + R.h - 33, 72, 28, 14); ctx.fillStyle = rgba(Palette.btc, 0.14 * br); ctx.fill();
       ctx.restore();
     }
+    // v2.15: the power law as neon lasers
+    if (inp.overlays && inp.overlays.has('powerLaw') && inp.fit) Chart.drawPowerLawLaser(ctx, f, inp, time, st.motion !== false);
     // the route and its ball, drawn from blank after every reveal
     const fc = inp.forecast;
     if (fc && st.reveal >= 0.999 && fc.target > fc.made && fc.trajectory.length > 1) {
@@ -5519,7 +5648,7 @@ const Chart = {
     const cy = time % 16;
     if (cy < 2.6) { const x = R.x + cy / 2.6 * R.w, g = ctx.createLinearGradient(x - 40, 0, x, 0); g.addColorStop(0, rgba(Palette.cyan, 0)); g.addColorStop(1, rgba(Palette.cyan, 0.06)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 40, R.y, 40, R.h); ctx.restore(); }
     ctx.restore();
-    if (st.hover) Chart.drawCrosshair(ctx, f, inp, st.hover);
+    if (st.hover) Chart.drawCrosshair(ctx, f, inp, st.hover, st.hoverType);
   },
   hoverInfo(f, inp, h) {
     const inPlot = f.contains(h[0], h[1]) || (f.pane && h[0] >= f.pane.x && h[0] <= f.pane.x + f.pane.w && h[1] >= f.pane.y && h[1] <= f.pane.y + f.pane.h);
@@ -5532,7 +5661,7 @@ const Chart = {
     const c = cs[idx]; if (c.t < f.x0 - Tiers[inp.tier].sec || c.t > f.x1) return null;
     return { x: f.x(c.t), y: f.y(c.c), t: c.t, candle: c, p0: inp.price };
   },
-  drawCrosshair(ctx, f, inp, h) {
+  drawCrosshair(ctx, f, inp, h, type) {
     const bottom = f.pane ? f.pane.y + f.pane.h : f.rect.y + f.rect.h, inMain = f.contains(h[0], h[1]);
     ctx.beginPath(); ctx.moveTo(h[0], f.rect.y); ctx.lineTo(h[0], bottom); if (inMain) { ctx.moveTo(f.rect.x, h[1]); ctx.lineTo(f.rect.x + f.rect.w, h[1]); }
     Draw.stroke(ctx, rgba(Palette.cyan, 0.35), 0.8, [3, 3], 'butt');
@@ -5542,6 +5671,19 @@ const Chart = {
       const span = f.span, txt = span <= 3 * DAY ? Fmt.dateTime(info.t).replace(/, \d{4}/, '') : span <= 400 * DAY ? Fmt.date(info.t) : Fmt.monthYear(info.t);
       ctx.font = Draw.font(9, 700); const w = ctx.measureText(txt).width + 12, x = clamp(h[0], f.rect.x + w / 2 + 2, f.rect.x + f.rect.w - w / 2 - 2);
       Draw.pill(ctx, txt, x, f.rect.y + 2, 0.5, 0, rgba(c, 0.18), info.forecast ? '#A5F3FC' : Palette.amber, 9);
+      // v2.15: touch screens get the price right on the chart, above the finger (a mouse has the detail card instead)
+      if (type && type !== 'mouse') {
+        const v = info.forecast ? info.forecast.median : info.candle ? info.candle.c : null;
+        if (v > 0) {
+          const ch = info.p0 > 0 ? (info.forecast ? v / info.p0 - 1 : info.p0 / v - 1) : null;
+          const label = (info.forecast ? '◆ ' : '') + Fmt.usd(v) + (isNum(ch) && ABS(ch) >= 0.0005 ? `  ${ch >= 0 ? '▲' : '▼'}${Fmt.pct(ABS(ch), ABS(ch) < 0.1 ? 1 : 0, false)}${info.forecast ? '' : ' since'}` : '');
+          ctx.font = Draw.font(11.5, 700); const bw = ctx.measureText(label).width + 12, bh = 11.5 + CR.textBoost + 7;
+          const above = info.y - 30 - bh > f.rect.y + 22, by = above ? info.y - 30 : info.y + 30;
+          const bx = clamp(info.x, f.rect.x + bw / 2 + 4, f.rect.x + f.rect.w - bw / 2 - 4);
+          ctx.beginPath(); ctx.moveTo(info.x, info.y + (above ? -7 : 7)); ctx.lineTo(bx, by); Draw.stroke(ctx, rgba(c, 0.55), 1);
+          Draw.pill(ctx, label, bx, by, 0.5, above ? 1 : 0, rgba(c, 0.22), info.forecast ? '#E0FBFF' : '#FFF4E0', 11.5, null, 0.75);
+        }
+      }
     }
   },
 };
@@ -5556,7 +5698,7 @@ class ChartView {
     for (const c of [this.main, this.fx]) { c.className = 'chart-layer'; host.appendChild(c); }
     this.inp = null; this.dom = null; this.from = null; this.to = null; this.tween0 = 0; this.tweenDur = 650;
     this.st = { reveal: 1, intro: 1, routeStart: null, hover: null, geo: null };
-    this.revealT0 = null; this.introT0 = null; this.dirty = true; this.follow = true; this.manual = null; this.motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.revealT0 = null; this.introT0 = null; this.dirty = true; this.follow = true; this.manual = null; this.motion = !matchMedia('(prefers-reduced-motion: reduce)').matches; this.st.motion = this.motion;
     this.t0 = performance.now();
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize(); this.bind();
@@ -5632,7 +5774,7 @@ class ChartView {
     const el = this.fx; el.style.touchAction = 'pan-y';
     const pos = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const ptrs = new Map(); let pinch = null, g = null, tapT = 0, tapP = null, holdTimer = null, peekTimer = null;
-    const scrub = (p, type) => { this.st.hover = p; this.onHover && this.onHover(p && this.f && this.inp ? Chart.hoverInfo(this.f, this.inp, p) : null, p, type); };
+    const scrub = (p, type) => { this.st.hover = p; this.st.hoverType = type; this.onHover && this.onHover(p && this.f && this.inp ? Chart.hoverInfo(this.f, this.inp, p) : null, p, type); };
     const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
     const track = (x) => { const t = performance.now(); g.trail.push([t, x]); while (g.trail.length > 2 && t - g.trail[0][0] > 110) g.trail.shift(); };
     const fling = () => {
@@ -6164,11 +6306,11 @@ const App = {
       parts.push(`<div class="badge" title="${esc(r.detail)}">${ringSVG((r.score + 100) / 200, col)}<div><div class="t1" style="color:${col}">${r.label}</div><div class="t2">REGIME ${(r.score >= 0 ? '+' : '') + Math.round(r.score)}${mc ? ` · ${mc.bear ? 'BEAR' : 'BULL'} D${FLOOR((now - mc.phaseStart) / DAY)}` : ''}</div></div></div>`);
     }
     const f = m.fng.length ? m.fng[m.fng.length - 1] : null;
-    if (f) { const col = scoreColor((f.v - 50) / 50); parts.push(`<div class="badge" title="Crypto Fear &amp; Greed index">${ringSVG(f.v / 100, col, Math.round(f.v))}<div><div class="t1" style="color:${col};font-size:10px">${esc(f.label.toUpperCase())}</div><div class="t2">FEAR &amp; GREED</div></div></div>`); }
+    if (f) { const col = scoreColor((f.v - 50) / 50); parts.push(`<div class="badge" data-zoom="fng" title="Crypto Fear &amp; Greed index — tap for its history">${ringSVG(f.v / 100, col, Math.round(f.v))}<div><div class="t1" style="color:${col};font-size:10px">${esc(f.label.toUpperCase())}</div><div class="t2">FEAR &amp; GREED</div></div></div>`); }
     if (b) {
       const c = b.cycle, ep = c.epoch(now), prog = (now - ep.start) / MAX(1, ep.end - ep.start), len = MAX(1, (ep.end - ep.start) / DAY), mc = b.s && b.s.mc;
       const tw = mc ? mc.topWindowDays : [271, 696], br = mc ? mc.bearRange : [300, 420];
-      parts.push(`<div class="badge" title="Cycle clock — one lap = one halving cycle (≈ 4 years), halving at 12 o'clock. Red arc: where cycle tops have fallen (learned). Green arc: where bear bottoms have fallen. Orange dot: today. Next halving ≈ ${Fmt.date(c.nextHalving)}.">${clockSVG(prog, [tw[0] / len, tw[1] / len], [MIN(0.99, (tw[0] + br[0]) / len), MIN(1, (tw[1] + br[1]) / len)])}<div><div class="t1">${MAX(0, FLOOR((c.nextHalving - now) / DAY))}D</div><div class="t2">TO HALVING</div></div></div>`);
+      parts.push(`<div class="badge" data-zoom="spiral" title="Tap for the full halving spiral. Cycle clock — one lap = one halving cycle (≈ 4 years), halving at 12 o'clock. Red arc: where cycle tops have fallen (learned). Green arc: where bear bottoms have fallen. Orange dot: today. Next halving ≈ ${Fmt.date(c.nextHalving)}.">${clockSVG(prog, [tw[0] / len, tw[1] / len], [MIN(0.99, (tw[0] + br[0]) / len), MIN(1, (tw[1] + br[1]) / len)])}<div><div class="t1">${MAX(0, FLOOR((c.nextHalving - now) / DAY))}D</div><div class="t2">TO HALVING</div></div></div>`);
     }
     const html = parts.join(''); if (html !== this._badges) { this._badges = html; $('badges').innerHTML = html; }
   },
@@ -6211,12 +6353,20 @@ const App = {
     const b = document.createElement('button'); b.className = 'pill' + (on ? ' on' : '') + extra; b.style.setProperty('--tint', tint); b.textContent = label; if (help) b.title = help;
     b.onclick = (e) => fn(e, b); return b;
   },
+  /** v2.15: a View as a tile — icon, name, one line on what it shows. */
+  viewTile(v) {
+    const on = this.isViewOn(v), [icon, sub] = ViewIcons[v.key] || ['', ''], b = document.createElement('button');
+    b.className = 'vtile' + (on ? ' on' : ''); b.style.setProperty('--tint', Palette.btc);
+    b.title = v.help + (v.key === 'clean' ? '' : on ? ' — tap to turn off' : ' — tap to add (views stack)');
+    b.innerHTML = `<span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>${on && v.key !== 'clean' ? '<i class="dot"></i>' : ''}<b>${esc(v.label)}</b><span class="vs">${esc(sub)}</span>`;
+    b.onclick = () => this.toggleView(v); return b;
+  },
   barLabel(t, c) { const s = document.createElement('span'); s.className = 'lbl'; s.style.color = c; s.textContent = t; return s; },
   buildBars() {
     this.paintFit();
     // v2.6 (Mac v2.14): Views — one tap sets a coherent group of layers; they stack; CLEAN clears everything
     const vb = $('viewBar'); vb.innerHTML = ''; vb.append(this.barLabel('VIEWS', Palette.btc));
-    for (const v of ChartViews) vb.append(this.chip(v.label, this.isViewOn(v), Palette.btc, v.help + (v.key === 'clean' ? '' : this.isViewOn(v) ? ' — tap to turn off' : ' — tap to add (views stack)'), () => this.toggleView(v), ' view'));
+    for (const v of ChartViews) vb.append(this.viewTile(v));
     const lb = $('layerBar'); lb.innerHTML = ''; lb.append(this.barLabel('LAYERS', Palette.violet));
     for (const [k, l, h] of OverlayDefs) lb.append(this.chip(l, this.overlays.has(k), Palette.violet, h, () => { if (this.overlays.has(k)) this.overlays.delete(k); else this.overlays.add(k); this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
     lb.append(this.chip(this.style === 'line' ? 'LINE' : 'CANDLES', false, Palette.aqua, 'Switch between line and candlesticks', () => { this.style = this.style === 'line' ? 'candles' : 'line'; this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
@@ -6226,7 +6376,7 @@ const App = {
     const pb = $('paneBar'); pb.innerHTML = ''; pb.append(this.barLabel('INDICATORS', Palette.aqua));
     pb.append(this.chip('OFF', !this.panes.length, Palette.aqua, 'No indicator pane', () => { this.panes = []; this.presetPanes.clear(); this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
     for (const [k, h] of PaneDefs) pb.append(this.chip(k, this.panes.includes(k), Palette.aqua, h + ' — panes stack', () => { const on = this.panes.includes(k); this.panes = PaneDefs.map((d) => d[0]).filter((x) => (x === k ? !on : this.panes.includes(x))); if (on) this.presetPanes.delete(k); this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
-    $('toolsLbl').textContent = 'LAYERS & INDICATORS' + (this.layersCustom() ? ' · CUSTOM' : '');
+    $('toolsSub').textContent = this.layersCustom() ? 'custom set' : '& indicators';
     this.renderLegend();
     $('fcSub').innerHTML = esc(this.selLabel().toUpperCase()) + ' AHEAD <span id="tierLbl" style="color:var(--faint);margin-left:6px"></span>';
   },
@@ -6248,7 +6398,7 @@ const App = {
     const o = this.overlays, it = (c, s, w = 3) => `<span><i style="background:${c};height:${w}px"></i>${s}</span>`, out = [it(Palette.btc, 'Price'), it(Palette.cyan, 'Median', 2), it('#F8FAFC', 'Route'), `<span><i style="background:rgba(34,211,238,.35);height:8px"></i>Range</span>`];
     if (o.has('board')) out.push(`<span><i style="background:${Palette.aqua};width:10px"></i><i style="background:${Palette.magenta};width:10px"></i>Trendlines · zones</span>`);
     if (o.has('wma')) out.push(`<span><i style="background:linear-gradient(90deg,#B45309,#FBBF24,#FEF3C7);width:22px"></i>200W</span>`, it(Palette.c300W, '300W'));
-    if (o.has('powerLaw')) out.push(it(Palette.cPowerLaw, 'Power law', 2)); if (o.has('fourYear')) out.push(it(Palette.c4Y, '4Y floor')); if (o.has('realized')) out.push(it(Palette.cRealized, 'Realized'));
+    if (o.has('powerLaw')) out.push(it('linear-gradient(90deg,#A78BFA,#E879F9,#22D3EE,#60A5FA,#BEF264)', 'Power law', 2)); if (o.has('fourYear')) out.push(it(Palette.c4Y, '4Y floor')); if (o.has('realized')) out.push(it(Palette.cRealized, 'Realized'));
     if (o.has('cycles')) out.push(`<span><i style="background:rgba(52,211,153,.45);width:7px;height:8px;margin-right:2px"></i><i style="background:rgba(251,113,133,.45);width:7px;height:8px"></i>Bull / bear</span>`);
     if (o.has('ema')) out.push(it(Palette.cTechB, 'EMAs'));
     out.push('<span class="hint">Touch: drag left / right to move through time · pinch or + / − to zoom · press and hold (or tap) to read any moment · double-tap for live. Mouse: hover to read · drag to move · ⌘ / Ctrl + scroll or trackpad pinch to zoom · double-click for live.</span>');
@@ -6391,8 +6541,9 @@ const App = {
     try { inner.innerHTML = ({ forecast: () => this.tabForecast(o), short: () => this.tabShort(o), signals: () => this.tabSignals(o), learn: () => this.tabLearn(o), chain: () => this.tabChain(o) }[this.tab])(); }
     catch (e) { console.error(e); inner.innerHTML = '<div class="card small">This panel could not be drawn.</div>'; }
     inner.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => this.action(b.dataset.act));
-    if (this.tab === 'signals') drawHeatmap($('heat'), this.brain.s.monthly);
-    if (this.tab === 'chain') drawEpochs($('epochs'), this.brain.s.d1, this.brain.cycle.allHalvings);
+    if (this.tab === 'signals') { drawHeatmap($('heat'), this.brain.s.monthly); Zoom.drawMiniSeries($('fngMini'), this.market.fng.slice(-365), Palette.amber, 0, 100); }
+    if (this.tab === 'chain') { drawEpochs($('epochs'), this.brain.s.d1, this.brain.cycle.allHalvings); Zoom.drawMiniSpiral($('spiralMini')); Zoom.drawMiniSeries($('hashMini'), this.market.hash.map((p) => ({ t: p.t, v: p.v / 1e18 })), Palette.aqua); }
+    Zoom.bind();
   },
   action(a) {
     if (a === 'retrain') this.runBacktest(true);
@@ -6559,7 +6710,8 @@ const App = {
     if (se.samples) { const mN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], wN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], mx = MAX(1e-9, ...se.month.map(ABS)), wx = MAX(1e-9, ...se.weekday.map(ABS)), cm = civil(dayOf(nowSec())).month - 1, cw = weekday(dayOf(nowSec()));
       const bars = (arr, names, m, cur) => `<div style="display:flex;gap:3px;align-items:center;height:64px">${arr.map((x, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:center"><div style="height:26px;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:${x > 0 ? ABS(x) / m * 26 : 0}px;background:${rgba(Palette.up, i === cur ? 0.9 : 0.5)};border-radius:2px 2px 0 0"></div></div><div style="height:26px;width:100%"><div style="width:100%;height:${x < 0 ? ABS(x) / m * 26 : 0}px;background:${rgba(Palette.down, i === cur ? 0.9 : 0.5)};border-radius:0 0 2px 2px"></div></div><span class="mono" style="font-size:8.5px;color:${i === cur ? 'var(--btc)' : 'var(--faint)'}">${names[i]}</span></div>`).join('')}</div>`;
       out.push(this.card('Seasonality (8 years)', `<div class="faint">MONTH OF YEAR</div>${bars(se.month, mN, mx, cm)}<div class="faint" style="margin-top:6px">DAY OF WEEK</div>${bars(se.weekday, wN, wx, cw)}<div class="faint">Average daily drift vs the overall average. Applied gently (it nets to zero over a year).</div>`, Palette.gold)); }
-    out.push(this.card('Monthly returns (since inception)', `<canvas class="mini" id="heat"></canvas><div class="faint" style="margin-top:6px">Each cell = the month's close vs the previous month's close; the dashed cell is the month in progress. The average drift by month tilts the median inside each year, and the chance a month closes green helps choose which simulated route is shown.</div>`, Palette.up));
+    out.push(this.card('Fear & Greed history', `<div class="zwrap" data-zoom="fng" title="Tap to enlarge"><canvas class="mini" id="fngMini"></canvas><span class="zbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>ENLARGE</span></div><div class="faint" style="margin-top:6px">The last year of the Crypto Fear &amp; Greed index (0–100). Tap for the full history since 2018.</div>`, Palette.amber));
+    out.push(this.card('Monthly returns (since inception)', `<div class="zwrap" data-zoom="monthly" title="Tap to enlarge"><canvas class="mini" id="heat"></canvas><span class="zbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>ENLARGE</span></div><div class="faint" style="margin-top:6px">Each cell = the month's close vs the previous month's close; the dashed cell is the month in progress. The average drift by month tilts the median inside each year, and the chance a month closes green helps choose which simulated route is shown.</div>`, Palette.up));
     const cal = s.calendar;
     if (cal.effects.length) {
       const up = CalendarModel.upcoming(nowSec(), 5).map((e) => this.row(CalendarEvents.kinds[e.kind].title, Fmt.date(e.day * DAY + 43200) + (e.approximate ? ' ≈' : ''))).join('');
@@ -6582,20 +6734,31 @@ const App = {
     if (this.backtestProgress !== null) out.push(this.card('Calibrating on history…', `<div class="pbar" style="background:var(--stroke)"><div class="f" style="width:${(this.backtestProgress * 100).toFixed(0)}%;background:var(--cyan)"></div></div><div class="small">Replaying the last four years day by day (no look-ahead) so the engine starts calibrated.</div>`, Palette.cyan));
     // v2.4 (Mac v2.17): the report card — graded per timeframe, live once it has enough checks, else the history test
     const TRr = TrackRecord.build(L.live, L.backtest), ov = TRr.overall;
+    // v2.15: one number — Accuracy % (the same 0–100 score that used to become a letter), with its three plain parts
+    const pc = (v) => (isNum(v) ? Fmt.pct0(v) : '—');
+    const part = (label, v, col, hint) => `<div class="accp"><span>${label}</span><b style="color:${col}">${v}</b>${hint ? `<i>${hint}</i>` : ''}</div>`;
     const grades = TRr.groups.map((g) => {
-      const x = g.shown, has = isNum(x), lt = g.live, pts = LiveTally.points(lt);
-      const ptsLine = isNum(pts) ? `<div class="d" style="color:${AccuracyPointsColor(pts)}">🎯 ${Math.round(pts)} accuracy points · bullseye ${Fmt.pct0(LiveTally.cov50(lt) ?? 0)} · in the cone ${Fmt.pct0(LiveTally.cov80(lt) ?? 0)} · ${lt.ptsCount || 0} forecasts scored</div>` : '';
-      const sub = g.shownLive ? `${Math.round(lt.n)} live checks · skill ${Fmt.pct(LiveTally.skill(lt) || 0, 1)} · dir ${Fmt.pct0(LiveTally.dirRate(lt) ?? 0.5)} · in 80 % ${Fmt.pct0(LiveTally.cov80(lt) ?? 0)}`
-        : isNum(g.histScore) ? `history test · ${g.histN} checks · ${isNum(g.histSkill) ? 'skill ' + Fmt.pct(g.histSkill, 1) + ' · ' : ''}dir ${Fmt.pct0(g.histDir)} · in 80 % ${Fmt.pct0(g.hist80)}${lt.count ? ` · live ${Math.round(lt.n)}/${TrackRecord.minChecks}` : ''}`
-        : lt.count ? `live ${Math.round(lt.n)} of ${TrackRecord.minChecks} checks needed` : 'no checks yet';
-      return `<div class="factor"><div class="top"><span class="n">${esc(g.title)}</span><span class="mono" style="font-size:9.5px;color:var(--faint)">${g.shownLive ? 'LIVE' : has ? 'HISTORY' : ''}</span><span class="state" style="min-width:34px;text-align:center;color:${has ? TrackRecord.color(x) : Palette.dim};background:${rgba(has ? TrackRecord.color(x) : Palette.dim, 0.12)}">${has ? TrackRecord.letter(x) : '—'}</span></div><div class="d">${sub}</div>${ptsLine}</div>`;
+      const x = g.shown, has = isNum(x), lt = g.live, col = has ? TrackRecord.color(x) : Palette.dim, pts = LiveTally.points(lt);
+      const live = g.shownLive, dir = live ? LiveTally.dirRate(lt) : g.histDir, c80 = live ? LiveTally.cov80(lt) : g.hist80;
+      const win = live ? LiveTally.winRate(lt) : null, sk = live ? ((lt.ptsN || 0) >= TrackRecord.minChecks ? LiveTally.sharpSkill(lt) : LiveTally.skill(lt)) : g.histSkill;
+      const beat = isNum(win) ? part('Beats "no change"', Fmt.pct0(win), win >= 0.5 ? Palette.up : Palette.amber, 'of checks')
+        : part('Vs "no change"', isNum(sk) ? Fmt.pct(ABS(sk), 1, false) + (sk >= 0 ? ' closer' : ' worse') : '—', isNum(sk) && sk >= 0 ? Palette.up : Palette.amber, '');
+      const where = live ? `${Math.round(lt.n)} live checks${isNum(pts) ? ` · avg ${Math.round(pts)} pts per check` : ''}` : has ? `history test · ${g.histN} checks${lt.count ? ` · live ${Math.round(lt.n)} of ${TrackRecord.minChecks}` : ''}` : lt.count ? `live ${Math.round(lt.n)} of ${TrackRecord.minChecks} checks needed` : 'no checks yet';
+      return `<div class="accrow"><div class="acchd"><span class="n">${esc(g.title)}</span><span class="w">${live ? 'LIVE' : has ? 'HISTORY' : ''}</span><span class="accpct" style="color:${col};border-color:${rgba(col, 0.45)};background:${rgba(col, 0.1)}">${has ? Math.round(x) + '%' : '—'}</span></div>
+        <div class="accbar"><div style="width:${has ? clamp(x, 0, 100).toFixed(1) : 0}%;background:${col};box-shadow:0 0 8px ${rgba(col, 0.6)}"></div><i style="left:50%" title="50% ≈ a coin flip"></i></div>
+        ${has ? `<div class="accparts">${part('Direction right', pc(dir), isNum(dir) && dir >= 0.5 ? Palette.up : Palette.amber, '')}${part('Inside the cone', pc(c80), isNum(c80) && ABS(c80 - 0.8) <= 0.08 ? Palette.up : Palette.amber, 'aim 80%')}${beat}</div>` : ''}
+        <div class="d">${where}</div></div>`;
     }).join('');
     // v2.9: the latest graded forecasts — where each landed and the points it earned
     const lastChecks = L.records.filter((r) => r.resolved && !r.skipped && r.actual > 0 && isNum(r.points)).sort((a, b) => b.resolvedAt - a.resolvedAt).slice(0, 8);
-    const allPts = TRr.groups.reduce((a, g) => [a[0] + (g.live.ptsSum || 0), a[1] + (g.live.ptsN || 0)], [0, 0]), avgPts = allPts[1] > 0 ? allPts[0] / allPts[1] : null;
     const checksHtml = lastChecks.length ? `<div class="grp">Latest checks</div>${lastChecks.map((r) => { const bk = Buckets.find(r.bucket), col = r.zone === 'bullseye' ? Palette.up : r.zone === 'hit' ? Palette.cyan : Palette.down;
       return `<div class="ev"><b style="color:${col}">${r.zone === 'bullseye' ? '◎ BULLSEYE' : r.zone === 'hit' ? '◯ HIT' : '✕ MISS'}</b> ${esc(bk ? bk.label : r.bucket)} · predicted ${Fmt.usd(EXP(r.logMedian))}, actual ${Fmt.usd(r.actual)} (${Fmt.pct(r.actual / EXP(r.logMedian) - 1, 2)}) · <b style="color:${AccuracyPointsColor(r.points)}">${Math.round(r.points)} pts</b></div>`; }).join('')}` : '';
-    out.push(this.card('Report card' + (ov ? this.tag(TrackRecord.letter(ov.score) + (ov.live ? ' · LIVE' : ' · HISTORY'), TrackRecord.color(ov.score)) : '') + (isNum(avgPts) ? this.tag('🎯 ' + Math.round(avgPts) + ' PTS', AccuracyPointsColor(avgPts)) : ''), grades + checksHtml + `<div class="faint" style="margin-top:6px"><b>Accuracy points</b> (0–100) score every checked forecast on how close the price landed, judged against a fixed yardstick — "no change", spread by the market's normal swing for that horizon. Dead on with a tight cone ≈ 100 · no better than the yardstick = 50 · twice as far off = 0. Landing near the median inside a tight cone earns the most; drawing a wider cone to "always hit" costs points, so the only way up is to forecast better. ◎ bullseye = inside the 50 % cone, ◯ hit = inside the 80 % cone. Once a timeframe has ${TrackRecord.minChecks} scored checks, its grade's "beats no change" part uses this same yardstick.</div>` + `<div class="faint" style="margin-top:6px">Each timeframe is graded on three honest tests: does the forecast beat "no change" (45 pts), is the direction right (30 pts), and do 80 % of outcomes land inside the 80 % range (25 pts). A well-calibrated coin flip scores about 50 (D) — beating "no change" is what lifts a grade. Live grades need ${TrackRecord.minChecks} independent checks; until then the walk-forward history test is shown.</div>`, ov ? TrackRecord.color(ov.score) : Palette.dim));
+    const ovCol = ov ? TrackRecord.color(ov.score) : Palette.dim;
+    const hero = `<div class="acchero">${ringSVG(ov ? ov.score / 100 : 0, ovCol, null, 58)}<div class="accbig" style="color:${ovCol}">${ov ? Math.round(ov.score) + '%' : '—'}</div>
+      <div><div style="font:800 10px var(--mono);letter-spacing:1.2px;color:var(--faint)">ACCURACY · ALL TIMEFRAMES</div><div class="small" style="margin-top:3px">${ov ? (ov.live ? 'Live — graded on real outcomes.' : 'From the history test until enough live checks arrive.') : 'Waiting for the first checks.'} 50% ≈ a coin flip · 65%+ good · 80%+ excellent.</div></div></div>`;
+    out.push(this.card('Report card' + (ov ? this.tag(Math.round(ov.score) + '% ACCURACY' + (ov.live ? ' · LIVE' : ' · HISTORY'), ovCol) : ''), hero + grades + checksHtml
+      + `<div class="faint" style="margin-top:8px"><b>Accuracy %</b> is the one number to watch, and success is that number rising. Each timeframe is tested three ways: is the forecast closer to the real price than simply guessing "no change" (45 %), does it call the direction right (30 %), and does the price land inside the 80 % cone about 80 % of the time (25 %). A coin flip scores about 50 %. Live accuracy needs ${TrackRecord.minChecks} checks; until then the walk-forward history test is shown.</div>`
+      + `<div class="faint" style="margin-top:6px"><b>Points</b> are the detail behind the first test: every checked forecast earns 0–100 for how close it landed against that same "no change" yardstick (50 = no better, higher = closer with a tighter cone). ◎ bullseye = inside the 50 % cone, ◯ hit = inside the 80 % cone. The learning itself happens on every check — factor weights, the bias toward the true median and the cone width are all adjusted from each miss; this card is the scoreboard that shows whether those adjustments are working.</div>`, ovCol));
     // v2.5 (Mac): the learning bull / bear detector
     { const rg = L.regime, bp = this.brain.bearProb, ser = this.brain.bearSeries;
       if (rg && rg.weights && rg.weights.length) {
@@ -6635,7 +6798,9 @@ const App = {
     const hs = m.hash, tip = m.tip;
     const hr = hs.length >= 90 ? mean(hs.slice(-30).map((x) => x.v)) / mean(hs.slice(-90).map((x) => x.v)) - 1 : null;
     out.push(this.card('Network', `${tip ? this.row('Block height', tip.h.toLocaleString('en-US')) : ''}${tip ? this.row('Blocks to the next halving', MAX(0, 1050000 - tip.h).toLocaleString('en-US')) : ''}${this.row('Next halving (estimate)', Fmt.date(this.brain.cycle.nextHalving), '#FFFFFF')}${hs.length ? this.row('Hashrate (latest)', (hs[hs.length - 1].v / 1e18).toFixed(0) + ' EH/s') : ''}${hr !== null ? this.row('Hashrate 30-d vs 90-d', Fmt.pct(hr), sc(hr)) : ''}`, '#FFFFFF'));
-    out.push(this.card('Price since each halving', `<canvas class="mini" id="epochs"></canvas><div class="faint" style="margin-top:6px">Each line = price relative to its halving day (log scale), weekly. Orange = this cycle.</div>`, Palette.btc));
+    out.push(this.card('Halving spiral', `<div class="zwrap" data-zoom="spiral" title="Tap to enlarge"><canvas class="mini" id="spiralMini"></canvas><span class="zbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>ENLARGE</span></div><div class="faint" style="margin-top:6px">Every price since 2010 wound around the 4-year halving clock. Red: where tops have fallen · green: where bottoms have fallen · orange: this cycle.</div>`, Palette.btc));
+    out.push(this.card('Hashrate (3 months)', `<div class="zwrap" data-zoom="hashrate" title="Tap to enlarge"><canvas class="mini" id="hashMini"></canvas><span class="zbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>ENLARGE</span></div>${this.market.hash.length ? `<div class="faint" style="margin-top:6px">${(this.market.hash[this.market.hash.length - 1].v / 1e18).toFixed(0)} EH/s now.</div>` : ''}`, Palette.aqua));
+    out.push(this.card('Price since each halving', `<div class="zwrap" data-zoom="cycles" title="Tap to enlarge"><canvas class="mini" id="epochs"></canvas><span class="zbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>ENLARGE</span></div><div class="faint" style="margin-top:6px">Each line = price relative to its halving day (log scale), weekly. Orange = this cycle.</div>`, Palette.btc));
     const st = Object.entries(Net.status).map(([k, v]) => this.row(k, `${v.ok ? '✓' : '✗'} ${Fmt.time(v.t)}`, v.ok ? Palette.up : Palette.down)).join('');
     out.push(this.card('Data & storage', `${st}${this.row('Daily history', `${m.realDailyCount.toLocaleString('en-US')} days`)}${this.row('Stored in this browser', Math.round(Store.bytes() / 1024).toLocaleString('en-US') + ' KB')}${this.row('Storage', Store.label(), Store.mode === 'idb' ? Palette.up : Palette.amber)}${['m1', 'm15', 'h1'].map((k) => m[k].length ? this.row(Tiers[k].label + ' bars', `${m[k].length.toLocaleString('en-US')} · since ${Fmt.dateShort(m[k][0].t)}`) : '').join('')}<div class="small" style="margin-top:6px">No account and no server: the first visit downloads Bitcoin's full history once and keeps it in this browser's database; later visits only fetch what is new and fill in what was missed. Prices and the order book from Coinbase (live), Kraken as a fallback, Coin Metrics, sentiment from alternative.me, network data from mempool.space — all free, public sources.</div><div style="margin-top:8px"><button class="btn warn" data-act="forget">Clear stored data</button></div>`, Palette.dim));
     return out.join('');
@@ -6644,7 +6809,7 @@ const App = {
   // ── status, toast, loading ──
   renderStatus() {
     const m = this.market, srcs = Object.entries(Net.status).map(([k, v]) => `<span style="color:${v.ok ? 'var(--dim)' : 'var(--down)'}">${v.ok ? '●' : '○'} ${k}</span>`).join(' ');
-    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.14 · not financial advice</span>`;
+    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.15 · not financial advice</span>`;
   },
   toast(text, color = Palette.amber) {
     const t = $('toast'); t.innerHTML = `<span style="color:${color};font-weight:700">◆</span> ${esc(text)}`; t.classList.add('show');
@@ -6764,6 +6929,306 @@ function drawEpochs(cv, d1, halvings) {
   const cols = ['#64748B', '#94A3B8', '#A78BFA', '#22D3EE'];
   curves.forEach((cu, i) => { const cur = i === curves.length - 1, col = cur ? Palette.btc : cols[(cols.length - (curves.length - 1 - i)) % cols.length] || '#94A3B8'; Draw.path(c, cu.pts.map(([d, v]) => [X(d), Y(v)])); if (cur) Draw.glow(c, col, 1.2); else Draw.stroke(c, rgba(col, 0.85), 1.3); const lp = cu.pts[cu.pts.length - 1]; if (lp) { c.fillStyle = col; c.textAlign = 'left'; c.font = `700 8.5px ${CR.mono}`; c.fillText(String(cu.year), MIN(W - 30, X(lp[0]) + 4), Y(lp[1])); } });
 }
+
+// ══════════════════════════════════════════════════════════════
+// v2.15 — ZOOM: any small chart opens full-screen (Mac ZoomItem): the halving spiral, monthly returns, halving cycles
+// compared, Fear & Greed history and the hashrate. Touch or hover reads the values; Esc, ×, or a tap outside closes.
+// ══════════════════════════════════════════════════════════════
+const ZoomDefs = {
+  spiral: { title: 'Halving spiral', sub: 'every price since 2010 wound around the 4-year halving clock · distance from the centre = price (log)', tint: '#F7931A',
+    icon: '<path d="M12 12a2 2 0 1 1 2-2"/><path d="M14 10a4 4 0 1 1-4-4"/><path d="M10 6a6 6 0 1 1-6 6"/><path d="M4 12a8 8 0 1 1 8 8"/>' },
+  monthly: { title: 'Monthly returns', sub: "each month's close vs the previous month's, since inception", tint: '#34D399',
+    icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' },
+  cycles: { title: 'Halving cycles compared', sub: "price since each halving (log) — today's day-count marked", tint: '#A78BFA',
+    icon: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>' },
+  fng: { title: 'Crypto Fear & Greed', sub: 'daily, since 2018 · a contrarian factor in the forecast', tint: '#FFC46B',
+    icon: '<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>' },
+  hashrate: { title: 'Hashrate', sub: 'network hashrate (EH/s), last 3 months · miners adding or removing hashpower', tint: '#5EEAD4',
+    icon: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>' },
+};
+const Zoom = {
+  item: null, raf: 0, t0: 0, hover: null, bound: false,
+  /** Price since each halving, weekly, as ln(price / price on halving day). */
+  epochCurves(d1, halvings, now) {
+    const last = d1.length ? d1[d1.length - 1].t : 0, out = [];
+    halvings.filter((h) => h <= now).sort((a, b) => a - b).forEach((h) => {
+      const p0 = closeAtOrBefore(d1, h); if (!(p0 > 0)) return; const pts = [];
+      for (let d = 0; d <= 1470; d += 7) { const t = h + d * DAY; if (t > last) break; const p = closeAtOrBefore(d1, t); if (p > 0) pts.push([d, LN(p / p0)]); }
+      out.push({ year: new Date(h * 1000).getUTCFullYear(), h, pts });
+    });
+    if (out.length) out[out.length - 1].cur = true;
+    return out;
+  },
+  epochColor(curves, i) { const cols = ['#64748B', '#94A3B8', '#A78BFA', '#22D3EE']; return curves[i].cur ? Palette.btc : cols[(cols.length - (curves.length - 1 - i)) % cols.length] || '#94A3B8'; },
+  bind() {
+    if (this.bound) return; this.bound = true;
+    const el = $('zoomSheet'), cv = $('zCanvas');
+    $('zClose').onclick = () => this.close();
+    el.addEventListener('pointerdown', (e) => { if (e.target === el) this.close(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.item) this.close(); });
+    addEventListener('resize', () => { if (this.item) this.paint(); });
+    const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointermove', (e) => { this.hover = at(e); this.paint(); });
+    cv.addEventListener('pointerdown', (e) => { this.hover = at(e); this.paint(); });
+    cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { this.hover = null; this.paint(); } });
+    // one listener for every small chart (and the header badges) marked data-zoom
+    document.addEventListener('click', (e) => { const z = e.target.closest && e.target.closest('[data-zoom]'); if (z && ZoomDefs[z.dataset.zoom]) { e.preventDefault(); this.open(z.dataset.zoom, z); } });
+  },
+  open(item, from) {
+    this.bind(); const d = ZoomDefs[item], el = $('zoomSheet'), panel = el.querySelector('.zpanel');
+    this.item = item; this.hover = null; this.t0 = performance.now();
+    $('zTitle').textContent = d.title; $('zSub').textContent = d.sub; el.style.setProperty('--tint', d.tint);
+    $('zIcon').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d.icon}</svg>`;
+    if (from && from.getBoundingClientRect) { const r = from.getBoundingClientRect(); panel.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`; }
+    el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('zooming');
+    $('zSide').innerHTML = this.side(item);
+    Sound.play('swooshSoft');
+    cancelAnimationFrame(this.raf);
+    const tick = () => { if (!this.item) return; this.paint(); if (item === 'spiral' && App.chart && App.chart.motion) this.raf = requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  },
+  close() {
+    if (!this.item) return; this.item = null; cancelAnimationFrame(this.raf);
+    const el = $('zoomSheet'); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); document.body.classList.remove('zooming'); $('zTip').style.display = 'none';
+  },
+  paint() {
+    const cv = $('zCanvas'), host = cv.parentElement, dpr = MIN(2, window.devicePixelRatio || 1);
+    // the monthly grid needs room: on narrow screens it keeps a readable size and scrolls sideways
+    const M = this.item === 'monthly' && App.brain.s.monthly, wide = M && host.clientWidth < 640;
+    host.classList.toggle('scrollx', !!wide); cv.style.width = wide ? '640px' : ''; cv.style.height = wide ? MAX(host.clientHeight - 8, (M.years.length + 4) * 24 + 12) + 'px' : '';
+    const W = wide ? 640 : host.clientWidth, H = wide ? parseFloat(cv.style.height) : host.clientHeight;
+    if (!(W > 10 && H > 10)) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const el = (performance.now() - this.t0) / 1000, b = App.brain, m = App.market, tip = $('zTip');
+    let read = null;
+    try {
+      if (this.item === 'spiral') Zoom.drawSpiral(c, W, H, App.chart && App.chart.motion ? el : 60, false);
+      else if (this.item === 'monthly') read = Zoom.drawMonthly(c, W, H, b.s.monthly, this.hover);
+      else if (this.item === 'cycles') read = Zoom.drawCycles(c, W, H, this.hover);
+      else if (this.item === 'fng') read = Zoom.drawSeries(c, W, H, m.fng.map((p) => ({ t: p.t, v: p.v, label: p.label })), { color: Palette.amber, lo: 0, hi: 100, fmt: (v) => String(Math.round(v)),
+        zones: [[0, 25, Palette.down, 'EXTREME FEAR'], [75, 100, Palette.up, 'EXTREME GREED']], guides: [25, 50, 75], vgrad: [[0, Palette.up], [0.5, Palette.amber], [1, Palette.down]] }, this.hover);
+      else if (this.item === 'hashrate') read = Zoom.drawSeries(c, W, H, m.hash.map((p) => ({ t: p.t, v: p.v / 1e18 })), { color: Palette.aqua, fmt: (v) => v.toFixed(0) + ' EH/s', guides: [] }, this.hover);
+    } catch (e) { console.error(e); }
+    if (read && this.hover) {
+      tip.innerHTML = read.html; tip.style.display = 'block';
+      const w = tip.offsetWidth, h = tip.offsetHeight, x = this.hover[0], y = this.hover[1];
+      tip.style.left = clamp(x + 16 + w > W - 6 ? x - w - 14 : x + 16, 6, MAX(6, W - w - 6)) + 'px'; tip.style.top = clamp(y - h - 14, 6, MAX(6, H - h - 6)) + 'px';
+    } else tip.style.display = 'none';
+  },
+  // ── the halving spiral (Mac CycleSpiralView) ──
+  spiralPts() {
+    const d1 = App.brain.s.d1, price = App.market.price, now = nowSec(), key = d1.length + '-' + (d1.length ? d1[d1.length - 1].t : 0) + '-' + Math.round(price);
+    if (this._sp && this._sp.key === key) return this._sp.pts;
+    const cyc = App.brain.cycle, pts = []; let lastT = -Infinity;
+    for (const k of d1) if (k.c > 0 && k.t - lastT >= 7 * DAY - 1) { pts.push({ t: k.t, p: k.c, e: cyc.epoch(k.t).index }); lastT = k.t; }
+    if (price > 0) pts.push({ t: now, p: price, e: cyc.epoch(now).index });
+    this._sp = { key, pts }; return pts;
+  },
+  drawSpiral(c, W, H, elapsed, mini) {
+    const pts = this.spiralPts(); if (pts.length < 3) return;
+    const cyc = App.brain.cycle, mc = App.brain.s.mc, now = nowSec(), price = App.market.price, fc = App.out && App.out.forecast;
+    const cx = W / 2, cy = H / 2, R = MIN(W, H) / 2 - (mini ? 16 : 34), r0 = R * 0.1, fs = mini ? 7 : clamp(R / 26, 8.5, 11);
+    let hiP = MAX(...pts.map((q) => q.p)); const fcPts = [];
+    if (fc && fc.target > now && !mini) { const n = 120; for (let k = 0; k <= n; k++) { const t = fc.made + (fc.target - fc.made) * k / n, p = fc.pointAt(t); if (p) { fcPts.push({ t, m: p.median, hi: pq(p, Z75), lo: pq(p, -Z75) }); hiP = MAX(hiP, pq(p, Z75)); } } }
+    const lnLo = LN(0.05), lnHi = LN(MAX(hiP * 1.35, 10));
+    const rad = (p) => r0 + (R - r0) * clamp((LN(MAX(p, 0.01)) - lnLo) / MAX(1e-9, lnHi - lnLo), 0, 1.05);
+    const ang = (t) => { const e = cyc.epoch(t); return -Math.PI / 2 + 2 * Math.PI * (t - e.start) / MAX(1, e.end - e.start); };
+    const P = (t, p) => { const a = ang(t), r = rad(p); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const ease = easeSmoother(elapsed / 1.8), ep = cyc.epoch(now), len = MAX(1, (ep.end - ep.start) / DAY);
+    const tw = mc && mc.topWindowDays ? mc.topWindowDays : [271, 696], br = mc && mc.bearRange ? mc.bearRange : [300, 420];
+    const font = (w, s) => `${w} ${s}px ${CR.mono}`;
+    // sectors: where cycle tops (red) and bear bottoms (green) have fallen
+    const sector = (a, b, col) => {
+      const a0 = -Math.PI / 2 + 2 * Math.PI * a, a1 = -Math.PI / 2 + 2 * Math.PI * b;
+      c.beginPath(); c.arc(cx, cy, R, a0, a1); c.arc(cx, cy, r0, a1, a0, true); c.closePath(); c.fillStyle = rgba(col, 0.09 * ease); c.fill();
+      c.beginPath(); c.arc(cx, cy, R + (mini ? 4 : 7), a0, a1); c.strokeStyle = rgba(col, 0.85 * ease); c.lineWidth = mini ? 2 : 3; c.lineCap = 'round'; c.stroke();
+    };
+    sector(tw[0] / len, MIN(1, tw[1] / len), Palette.down);
+    sector(MIN(0.99, (tw[0] + br[0]) / len), MIN(1, (tw[1] + br[1]) / len), Palette.up);
+    // price rings
+    for (let m = 0.1; m <= 1e8; m *= 10) {
+      const lv = LN(m); if (lv <= lnLo || lv >= lnHi) continue; const r = rad(m);
+      c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.strokeStyle = Palette.grid; c.lineWidth = 0.8; c.stroke();
+      if (!mini) { c.font = font(600, fs - 1); c.fillStyle = Palette.faint; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(axisLabel(m), cx + 4, cy - r - 1); }
+    }
+    // spokes: the halving and each year of the epoch
+    const names = ['HALVING', '+1 YEAR', '+2 YEARS', '+3 YEARS'];
+    for (let k = 0; k < 4; k++) {
+      const a = -Math.PI / 2 + Math.PI / 2 * k; c.beginPath(); c.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)); c.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+      Draw.stroke(c, k === 0 ? rgba(Palette.btc, 0.55) : Palette.grid, k === 0 ? 1.2 : 0.8, k === 0 ? null : [3, 4], 'butt');
+      if (!mini) {
+        c.font = font(800, fs); c.fillStyle = k === 0 ? Palette.btc : Palette.faint; c.textBaseline = 'middle';
+        if (k === 0 || k === 2) { c.textAlign = 'center'; c.fillText(names[k], cx, cy + (k === 0 ? -(R + 20) : R + 20)); }
+        else { c.textAlign = k === 1 ? 'right' : 'left'; c.fillText(names[k], cx + (k === 1 ? R - 6 : -R + 6), cy - 9); }
+      }
+    }
+    // the price path, epoch by epoch, drawn in
+    const shown = MAX(2, FLOOR(pts.length * ease)), cols = [Palette.violet, Palette.cyan, Palette.up, Palette.magenta, Palette.gold, Palette.aqua];
+    for (let i = 0; i < shown - 1;) {
+      const e = pts[i].e; let j = i; const seg = [];
+      while (j < shown && pts[j].e === e) { seg.push(P(pts[j].t, pts[j].p)); j++; }
+      if (j < shown) seg.push(P(pts[j].t, pts[j].p));
+      if (seg.length > 1) {
+        const cur = e === ep.index, col = cur ? Palette.btc : cols[(((e + 1) % cols.length) + cols.length) % cols.length];
+        Draw.path(c, seg);
+        if (cur) Draw.glow(c, col, mini ? 1.1 : 1.6);
+        else { c.save(); c.globalCompositeOperation = 'lighter'; Draw.stroke(c, rgba(col, 0.22), mini ? 3 : 4); c.restore(); Draw.stroke(c, rgba(col, 0.85), mini ? 1 : 1.3); }
+      }
+      i = MAX(j, i + 1);
+    }
+    // halvings on the path
+    for (const h of cyc.allHalvings) { if (h > now) continue; const k = pts.findIndex((q) => q.t >= h); if (k < 0 || k >= shown) continue; const [x, y] = P(h, pts[k].p); Draw.dot(c, x, y, mini ? 2.5 : 3.5, Palette.btc); Draw.ring(c, x, y, mini ? 2.5 : 3.5, Palette.void, 1); }
+    // confirmed cycle tops and lows
+    const taken = [];
+    if (ease > 0.95 && mc && mc.events) for (const ev of mc.events.slice().reverse()) {          // newest first: they get the label when crowded
+      if (!ev.confirmed || !(ev.price > 0)) continue; const [x, y] = P(ev.t, ev.price), col = ev.kind === 'top' ? Palette.down : Palette.up;
+      Draw.dot(c, x, y, mini ? 3 : 4, col);
+      if (!mini) {
+        const lab = `${ev.kind === 'top' ? 'TOP' : 'LOW'} ${new Date(ev.t * 1000).getUTCFullYear()} ${Fmt.compactUSD(ev.price)}`; c.font = font(700, fs);
+        const w = c.measureText(lab).width, left = x + 7 + w > W - 4, r = [left ? x - 7 - w : x + 7, y - fs * 0.7, w, fs * 1.4];
+        if (taken.some((q) => !(r[0] + r[2] < q[0] || q[0] + q[2] < r[0] || r[1] + r[3] < q[1] || q[1] + q[3] < r[1]))) continue;
+        taken.push(r); c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lab, r[0], y);
+      }
+    }
+    // the projection to the target date and its 50 % band
+    if (fcPts.length > 1 && ease > 0.9) {
+      const med = fcPts.map((q) => P(q.t, q.m)), hi = fcPts.map((q) => P(q.t, q.hi)), lo = fcPts.map((q) => P(q.t, q.lo));
+      Draw.path(c, hi.concat(lo.reverse())); c.closePath(); c.fillStyle = rgba(Palette.cyan, 0.12); c.fill();
+      Draw.path(c, med); Draw.stroke(c, Palette.cyan, 1.6, [5, 4]);
+      const tp = med[med.length - 1]; Draw.dot(c, tp[0], tp[1], 4, Palette.cyan);
+      c.font = font(800, fs); c.fillStyle = Palette.cyan; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('TARGET ' + Fmt.compactUSD(fcPts[fcPts.length - 1].m), tp[0] + 8, tp[1] - 8);
+    }
+    // today, pulsing
+    if (price > 0) {
+      const [x, y] = P(now, price), ph = (elapsed % 2.4) / 2.4, rr = 5 + 14 * ph;
+      Draw.ring(c, x, y, rr, rgba(Palette.btc, 0.7 * (1 - ph)), 1.4); Draw.dot(c, x, y, mini ? 3.5 : 5, Palette.amber);
+      if (!mini) { c.font = font(800, fs); c.fillStyle = Palette.amber; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('NOW ' + Fmt.usd(price), x + 10, y + 10); }
+    }
+    c.font = `800 ${mini ? 14 : 22}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; c.fillStyle = rgba(Palette.btc, 0.9); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('₿', cx, cy + 1);
+  },
+  // ── monthly returns, big, with a readout per cell ──
+  drawMonthly(c, W, H, m, hv) {
+    if (!m || !m.years.length) return null;
+    const rows = m.years.length + 4, lw = clamp(W * 0.07, 34, 56), tw = clamp(W * 0.08, 40, 70), cw = (W - lw - tw - 6) / 12, rh = MIN((H - 10) / rows, cw * 0.62, 34), fs = clamp(rh * 0.42, 7.5, 13);
+    const txt = (s, x, y, col, sz, w = 600) => { c.font = `${w} ${sz}px ${CR.mono}`; c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
+    const cell = (v, scl) => rgba(v >= 0 ? Palette.up : Palette.down, MIN(0.85, 0.16 + 0.69 * MIN(1, ABS(v) / scl)));
+    const pct = (v) => (isNaN(v) ? '' : (v >= 0 ? '+' : '') + (ABS(v) < 0.1 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '%');
+    const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    MN.forEach((l, i) => txt(l.toUpperCase(), lw + cw * (i + 0.5), rh / 2, Palette.faint, fs, 700)); txt('YEAR', lw + cw * 12 + tw / 2 + 3, rh / 2, Palette.faint, fs, 700);
+    let read = null; const order = m.years.map((_, i) => i).reverse();
+    order.forEach((yi, row) => {
+      const y = rh * (row + 1); txt(String(m.years[yi]), lw / 2, y + rh / 2, Palette.dim, fs, 700);
+      for (let mo = 0; mo < 12; mo++) {
+        const v = m.cells[yi][mo]; if (isNaN(v)) continue;
+        const x = lw + cw * mo + 1, partial = m.years[yi] === m.partialYear && mo === m.partialMonth, on = hv && hv[0] >= x && hv[0] < x + cw - 2 && hv[1] >= y && hv[1] < y + rh;
+        Draw.round(c, x, y + 1, cw - 2, rh - 2, 4); c.globalAlpha = partial ? 0.55 : 1; c.fillStyle = cell(v, 0.45); c.fill(); c.globalAlpha = 1;
+        if (partial) { c.setLineDash([3, 3]); c.strokeStyle = rgba(Palette.text, 0.65); c.lineWidth = 1; c.stroke(); c.setLineDash([]); }
+        if (on) { c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5; c.stroke(); read = { html: `<div class="h">${MN[mo]} ${m.years[yi]}${partial ? ' · so far' : ''}</div><div class="r"><span>Month</span><b style="color:${v >= 0 ? Palette.up : Palette.down}">${pct(v)}</b></div>${isNum(m.avg[mo]) ? `<div class="r"><span>Average ${MN[mo]}</span><b>${pct(m.avg[mo])}</b></div>` : ''}${m.count[mo] ? `<div class="r"><span>${MN[mo]} green</span><b>${Math.round(100 * m.greens[mo] / m.count[mo])}% of years</b></div>` : ''}` }; }
+        if (cw >= 26) txt(pct(v).replace('%', ''), x + (cw - 2) / 2, y + rh / 2, Palette.text, fs, 600);
+      }
+      const t = m.yearTotal[yi]; if (!isNaN(t)) { const x = lw + cw * 12 + 4; Draw.round(c, x, y + 1, tw - 2, rh - 2, 4); c.fillStyle = cell(t, 1.5); c.fill(); txt(pct(t), x + (tw - 2) / 2, y + rh / 2, Palette.text, fs, 700); }
+    });
+    const base = rh * (order.length + 1) + 6; c.beginPath(); c.moveTo(0, base - 3); c.lineTo(W, base - 3); c.strokeStyle = Palette.stroke; c.lineWidth = 0.8; c.stroke();
+    const share = m.count.map((n, i) => (n ? m.greens[i] / n : NaN));
+    [['AVG', m.avg, false], ['MEDIAN', m.median, false], ['GREEN', share, true]].forEach(([lab, arr, g], ri) => {
+      const y = base + rh * ri + rh / 2; txt(lab, lw / 2, y, Palette.faint, fs - 0.5, 700);
+      for (let mo = 0; mo < 12; mo++) { const v = arr[mo]; if (isNaN(v) || !m.count[mo]) continue; const x = lw + cw * (mo + 0.5); if (g) txt(Math.round(v * 100) + '%', x, y, v > 0.55 ? Palette.up : v < 0.45 ? Palette.down : Palette.dim, fs, 700); else txt(pct(v), x, y, signedColor(v), fs, 700); }
+    });
+    return read;
+  },
+  // ── halving cycles compared, big ──
+  drawCycles(c, W, H, hv) {
+    const d1 = App.brain.s.d1, now = nowSec(), curves = this.epochCurves(d1, App.brain.cycle.allHalvings, now); if (!curves.length) return null;
+    let lo = 0, hi = 0; for (const cu of curves) for (const [, v] of cu.pts) { lo = MIN(lo, v); hi = MAX(hi, v); } hi += 0.15; lo -= 0.1;
+    const L = 46, Rp = 16, T = 14, B = 30, X = (d) => L + d / 1470 * (W - L - Rp), Y = (v) => T + (hi - v) / MAX(1e-9, hi - lo) * (H - T - B), fs = clamp(W / 90, 8.5, 11);
+    c.font = `600 ${fs}px ${CR.mono}`; c.textBaseline = 'middle';
+    for (const m of [0.25, 0.5, 1, 2, 3, 5, 10, 20, 50, 100, 200]) { const v = LN(m); if (v < lo || v > hi) continue; const y = Y(v); c.beginPath(); c.moveTo(L, y); c.lineTo(W - Rp, y); c.strokeStyle = m === 1 ? rgba(Palette.text, 0.25) : Palette.grid; c.lineWidth = 0.8; c.stroke(); c.fillStyle = Palette.faint; c.textAlign = 'right'; c.fillText(m + '×', L - 6, y); }
+    for (let yr = 0; yr <= 4; yr++) { const x = X(yr * 365.25); c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); c.strokeStyle = Palette.grid; c.stroke(); c.fillStyle = Palette.faint; c.textAlign = yr === 0 ? 'left' : yr === 4 ? 'right' : 'center'; c.fillText(yr === 0 ? 'HALVING' : '+' + yr + ' YEAR' + (yr > 1 ? 'S' : ''), yr === 0 ? x - 4 : yr === 4 ? x + 4 : x, H - B + 14); }
+    const cur = curves[curves.length - 1], today = cur.pts.length ? cur.pts[cur.pts.length - 1][0] : 0;
+    { const x = X(today); c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); Draw.stroke(c, rgba(Palette.btc, 0.55), 1, [4, 4], 'butt'); c.fillStyle = Palette.btc; c.font = `800 ${fs}px ${CR.mono}`; c.fillText('TODAY · DAY ' + Math.round(today), clamp(x, L + 60, W - Rp - 60), T + 2); }
+    curves.forEach((cu, i) => {
+      const col = this.epochColor(curves, i), path = cu.pts.map(([d, v]) => [X(d), Y(v)]); Draw.path(c, path);
+      if (cu.cur) Draw.glow(c, col, 1.6); else Draw.stroke(c, rgba(col, 0.85), 1.6);
+      const lp = path[path.length - 1]; if (lp) { c.font = `800 ${fs}px ${CR.mono}`; c.fillStyle = col; c.textAlign = 'left'; c.fillText(String(cu.year), MIN(W - Rp - 34, lp[0] + 5), lp[1]); }
+    });
+    if (!hv || hv[0] < L || hv[0] > W - Rp) return null;
+    const d = clamp((hv[0] - L) / (W - L - Rp) * 1470, 0, 1470), x = X(d); c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); Draw.stroke(c, rgba(Palette.cyan, 0.5), 0.8, [3, 3], 'butt');
+    const rows = curves.map((cu, i) => { const q = cu.pts.reduce((b, p) => (ABS(p[0] - d) < ABS(b[0] - d) ? p : b), cu.pts[0]); if (!q || ABS(q[0] - d) > 8) return ''; Draw.dot(c, X(q[0]), Y(q[1]), 3.5, this.epochColor(curves, i)); return `<div class="r"><span style="color:${this.epochColor(curves, i)}">${cu.year} halving</span><b>×${EXP(q[1]).toFixed(EXP(q[1]) < 10 ? 2 : 1)}</b></div>`; }).join('');
+    return { html: `<div class="h">Day ${Math.round(d)} after the halving</div>${rows}` };
+  },
+  // ── a time series with a readout (Fear & Greed, hashrate) ──
+  drawSeries(c, W, H, pts, o, hv) {
+    if (!pts || pts.length < 2) { c.font = `600 12px ${CR.mono}`; c.fillStyle = Palette.dim; c.textAlign = 'center'; c.fillText('Loading…', W / 2, H / 2); return null; }
+    const t0 = pts[0].t, t1 = pts[pts.length - 1].t; let lo = isNum(o.lo) ? o.lo : Infinity, hi = isNum(o.hi) ? o.hi : -Infinity;
+    if (!isNum(o.lo) || !isNum(o.hi)) { for (const p of pts) { lo = MIN(lo, p.v); hi = MAX(hi, p.v); } const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad; }
+    const L = 50, Rp = 14, T = 12, B = 26, X = (t) => L + (t - t0) / MAX(1, t1 - t0) * (W - L - Rp), Y = (v) => T + (hi - v) / MAX(1e-9, hi - lo) * (H - T - B), fs = clamp(W / 95, 8.5, 11);
+    for (const [a, b, col, lab] of o.zones || []) { c.fillStyle = rgba(col, 0.07); c.fillRect(L, Y(b), W - L - Rp, Y(a) - Y(b)); c.font = `800 ${fs - 0.5}px ${CR.mono}`; c.fillStyle = rgba(col, 0.7); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(lab, L + 6, Y(b) + 4); }
+    c.font = `600 ${fs}px ${CR.mono}`; c.textBaseline = 'middle'; c.textAlign = 'right';
+    const ticks = o.guides && o.guides.length ? o.guides : [0, 1, 2, 3, 4].map((k) => lo + (hi - lo) * k / 4);
+    for (const v of ticks) { const y = Y(v); c.beginPath(); c.moveTo(L, y); c.lineTo(W - Rp, y); c.strokeStyle = Palette.grid; c.lineWidth = 0.8; c.stroke(); c.fillStyle = Palette.faint; c.fillText(o.fmt(v), L - 6, y); }
+    const span = t1 - t0, nT = clamp(FLOOR((W - L) / 120), 2, 8); c.textAlign = 'center';
+    for (let k = 0; k <= nT; k++) { const t = t0 + span * k / nT; c.fillStyle = Palette.faint; c.textAlign = k === 0 ? 'left' : k === nT ? 'right' : 'center'; c.fillText(span > 400 * DAY ? Fmt.monthYear(t) : Fmt.dateShort(t), X(t), H - B + 14); }
+    const path = pts.map((p) => [X(p.t), Y(p.v)]);
+    Draw.path(c, path.concat([[path[path.length - 1][0], H - B], [path[0][0], H - B]])); c.closePath();
+    const g = c.createLinearGradient(0, T, 0, H - B); g.addColorStop(0, rgba(o.color, 0.28)); g.addColorStop(1, rgba(o.color, 0)); c.fillStyle = g; c.fill();
+    if (o.vgrad) {
+      const vg = c.createLinearGradient(0, Y(hi), 0, Y(lo)); for (const [k, col] of o.vgrad) vg.addColorStop(k, col);
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.22; Draw.path(c, path); Draw.stroke(c, vg, 6); c.globalAlpha = 1; c.restore();
+      Draw.path(c, path); Draw.stroke(c, vg, 1.8);
+    } else { Draw.path(c, path); Draw.glow(c, o.color, 1.2, 0.8); }
+    const lp = path[path.length - 1]; Draw.dot(c, lp[0], lp[1], 4, o.color); Draw.ring(c, lp[0], lp[1], 4, '#FFFFFF', 1);
+    if (!hv || hv[0] < L || hv[0] > W - Rp) return null;
+    const t = t0 + (hv[0] - L) / (W - L - Rp) * span, i = clamp(lowerBound(pts, t), 0, pts.length - 1), p = i > 0 && ABS(pts[i - 1].t - t) < ABS(pts[i].t - t) ? pts[i - 1] : pts[i], x = X(p.t), y = Y(p.v);
+    c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); Draw.stroke(c, rgba(Palette.cyan, 0.5), 0.8, [3, 3], 'butt'); Draw.dot(c, x, y, 4.5, o.color); Draw.ring(c, x, y, 4.5, '#FFFFFF', 1);
+    return { html: `<div class="h">${Fmt.date(p.t)}</div><div class="r"><span>Value</span><b style="color:${o.color}">${o.fmt(p.v)}</b></div>${p.label ? `<div class="r"><span>Reading</span><b>${esc(p.label)}</b></div>` : ''}` };
+  },
+  // ── the side panel of each zoomed chart ──
+  side(item) {
+    const b = App.brain, m = App.market, now = nowSec(), row = (k, v, c) => `<div class="row"><span>${k}</span><b style="${c ? 'color:' + c : ''}">${v}</b></div>`, card = (t, body) => `<div class="zcard"><h4>${t}</h4>${body}</div>`;
+    if (item === 'spiral') {
+      const cyc = b.cycle, ep = cyc.epoch(now), len = MAX(1, (ep.end - ep.start) / DAY), prog = (now - ep.start) / MAX(1, ep.end - ep.start), mc = b.s.mc;
+      const tw = mc && mc.topWindowDays ? mc.topWindowDays : [271, 696], br = mc && mc.bearRange ? mc.bearRange : [300, 420], fc = App.out && App.out.forecast;
+      return card('This cycle', row('Epoch', `${MAX(0, ep.index) + 2} · since ${Fmt.date(ep.start)}`) + row('Complete', Fmt.pct0(prog), Palette.amber) + row('Day', `${FLOOR((now - ep.start) / DAY)} of ~${Math.round(len)}`) + row('Next halving', '≈ ' + Fmt.date(cyc.nextHalving), Palette.btc)
+        + row('Top window', `${Fmt.monthYear(ep.start + tw[0] * DAY)} – ${Fmt.monthYear(ep.start + tw[1] * DAY)}`, Palette.down) + row('Bottom window', `${Fmt.monthYear(ep.start + (tw[0] + br[0]) * DAY)} – ${Fmt.monthYear(ep.start + (tw[1] + br[1]) * DAY)}`, Palette.up))
+        + (fc && fc.target > now ? card('Projection', row(Fmt.date(fc.target), Fmt.usd(fc.final.median), Palette.cyan) + row('Phase at target', Fmt.pct0(cyc.phase(fc.target)) + ' of its epoch')) : '')
+        + card('Reading the spiral', '<div class="small">One lap = one halving epoch, the halving at 12 o\'clock. Distance from the centre is the price on a log scale, so each cycle winds outward. Red sector: where cycle tops have fallen (learned). Green sector: where bear bottoms have fallen. The dashed cyan arc is the projection to your target date.</div>');
+    }
+    if (item === 'monthly') {
+      const mo = new Date().getUTCMonth(), M = b.s.monthly, MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return card('This month · ' + MN[mo], M && M.count[mo] ? row('Average', Fmt.pct(M.avg[mo], 1), signedColor(M.avg[mo])) + row('Median', Fmt.pct(M.median[mo], 1), signedColor(M.median[mo])) + row('Green', `${M.greens[mo]} of ${M.count[mo]} years`) : '<div class="small">Not enough history.</div>')
+        + card('Reading the grid', '<div class="small">Each cell is the month\'s close against the previous month\'s close; the dashed cell is the month in progress. Tap or hover a cell for its numbers. The average drift by month tilts the forecast\'s median inside each year, and the chance a month closes green helps choose which simulated route is drawn.</div>');
+    }
+    if (item === 'cycles') {
+      const curves = this.epochCurves(b.s.d1, b.cycle.allHalvings, now), cur = curves[curves.length - 1], wk = cur ? cur.pts.length - 1 : 0;
+      const rows = curves.map((cu, i) => { const col = this.epochColor(curves, i), soFar = cu.pts[wk] ? EXP(cu.pts[wk][1]) : null, nxt = cu.pts[wk + 52] && cu.pts[wk] ? EXP(cu.pts[wk + 52][1] - cu.pts[wk][1]) : null;
+        return `<div class="row"><span style="color:${col}">${cu.year}${cu.cur ? ' · now' : ''}</span><b>${soFar ? '×' + soFar.toFixed(2) : '—'}${nxt ? ` <i style="font-style:normal;color:${nxt >= 1 ? Palette.up : Palette.down}">→ ×${nxt.toFixed(2)} next yr</i>` : ''}</b></div>`; }).join('');
+      return card(`At today's day-count (day ${cur && cur.pts.length ? Math.round(cur.pts[cur.pts.length - 1][0]) : 0})`, rows || '<div class="small">Loading…</div>')
+        + card('Reading the chart', '<div class="small">Each line is the price relative to its halving day (log scale), weekly. Orange is this cycle. The column on the right of each row is what that cycle did over the following year from the same day-count — the spread is the honest range of "the cycle repeats".</div>');
+    }
+    if (item === 'fng') {
+      const f = m.fng, last = f.length ? f[f.length - 1] : null, avg = (n) => { const s = f.slice(-n); return s.length ? s.reduce((a, p) => a + p.v, 0) / s.length : null; };
+      const ext = (lo, hi, n) => f.slice(-n).filter((p) => p.v >= lo && p.v <= hi).length;
+      return card('Now', last ? row('Index', `${Math.round(last.v)} · ${esc(last.label)}`, scoreColor((last.v - 50) / 50)) + row('30-day average', Math.round(avg(30))) + row('1-year average', Math.round(avg(365))) + row('Extreme fear days (1 y)', ext(0, 24, 365), Palette.down) + row('Extreme greed days (1 y)', ext(76, 100, 365), Palette.up) : '<div class="small">Loading…</div>')
+        + card('How the forecast uses it', '<div class="small">Read contrarian: extreme fear has tended to come before better forward returns and extreme greed before weaker ones. Its weight is learned per horizon like every other factor.</div>');
+    }
+    if (item === 'hashrate') {
+      const h = m.hash, last = h.length ? h[h.length - 1] : null, at = (d) => { const i = lowerBound(h, now - d * DAY); return h[clamp(i, 0, h.length - 1)]; };
+      return card('Now', last ? row('Hashrate', (last.v / 1e18).toFixed(0) + ' EH/s', Palette.aqua) + row('30-day change', Fmt.pct(last.v / at(30).v - 1, 1), signedColor(last.v / at(30).v - 1)) + row('3-month change', Fmt.pct(last.v / h[0].v - 1, 1), signedColor(last.v / h[0].v - 1)) : '<div class="small">Loading…</div>')
+        + card('Why it matters', '<div class="small">Miners adding hashpower are investing in the network\'s future; a falling hashrate can mean miners under stress selling coins. It is one of the on-chain factors in the forecast.</div>');
+    }
+    return '';
+  },
+  /** Small versions inside the panels (static, quick). */
+  drawMiniSpiral(cv) { if (!cv) return; const W = cv.clientWidth || 300, H = MIN(260, W * 0.78), [c] = fitCanvas(cv, H); this.drawSpiral(c, W, H, 60, true); },
+  drawMiniSeries(cv, pts, color, lo, hi) {
+    if (!cv || !pts || pts.length < 2) return; const H = 64, [c, W] = fitCanvas(cv, H), t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+    if (!isNum(lo)) { lo = Infinity; hi = -Infinity; for (const p of pts) { lo = MIN(lo, p.v); hi = MAX(hi, p.v); } }
+    const X = (t) => 2 + (t - t0) / MAX(1, t1 - t0) * (W - 6), Y = (v) => 4 + (hi - v) / MAX(1e-9, hi - lo) * (H - 8), path = pts.map((p) => [X(p.t), Y(p.v)]);
+    Draw.path(c, path.concat([[path[path.length - 1][0], H], [path[0][0], H]])); c.closePath(); const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, rgba(color, 0.25)); g.addColorStop(1, rgba(color, 0)); c.fillStyle = g; c.fill();
+    Draw.path(c, path); Draw.glow(c, color, 1, 0.7); const lp = path[path.length - 1]; Draw.dot(c, lp[0], lp[1], 3, color);
+  },
+};
 
 /** Welcome hero: history draws itself in orange, NOW breathes, the projection continues in white inside an opening cone. */
 function drawHero(cv, t) {
