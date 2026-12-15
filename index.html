@@ -86,6 +86,8 @@ header.topbar { display: flex; align-items: center; gap: 12px; padding: calc(8px
 .backlive { position: absolute; top: 10px; right: max(12px, var(--safeR)); z-index: 4; display: none; font: 800 10.5px var(--mono); color: var(--void); background: var(--cyan); border: 0; border-radius: 999px; padding: 6px 11px; cursor: pointer; box-shadow: 0 0 10px rgba(34,211,238,.6); }
 .hovercard { position: absolute; z-index: 4; pointer-events: none; min-width: 190px; padding: 9px 11px; border-radius: 10px; background: rgba(7,11,21,.92); border: 1px solid var(--stroke); box-shadow: 0 8px 30px rgba(0,0,0,.5); font: 11px var(--mono); display: none; }
 .hovercard .h { font: 700 11px var(--mono); color: var(--text); margin-bottom: 5px; }
+.hovercard .hp { font: 900 21px var(--round); letter-spacing: -.3px; line-height: 1.1; text-shadow: 0 0 14px currentColor; font-variant-numeric: tabular-nums; }
+.hovercard .hc { font: 700 10.5px var(--mono); margin: 2px 0 6px; }
 .hovercard .r { display: flex; justify-content: space-between; gap: 14px; color: var(--dim); line-height: 1.55; }
 .hovercard .r b { color: var(--text); font-weight: 700; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; font: 600 11px var(--mono); color: var(--dim); letter-spacing: 1px; transition: opacity .6s; text-align: center; padding: 0 20px; }
@@ -188,7 +190,11 @@ header.topbar { display: flex; align-items: center; gap: 12px; padding: calc(8px
 .bar.views { padding: 0 var(--gutter) 6px; }
 .chip.view { font-weight: 800; letter-spacing: 1px; }
 /* v2.15: Views as tiles, close to the timeframe boxes in size; the Layers & indicators tile sits in the same row */
-.viewgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 4px var(--gutter) 8px; }
+.viewgrid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 4px var(--gutter) 8px; }
+.stile .sw { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgba(28,42,69,.9); }
+.stile .sw i { width: 9px; height: 9px; border-radius: 50%; background: rgba(148,163,184,.25); transition: background .25s, box-shadow .25s; }
+.stile .sw i.on { background: var(--tint); box-shadow: 0 0 8px var(--tint); }
+.stile b { color: var(--tint); }
 .viewgrid .bar.views { display: contents; } .viewgrid .bar.views .lbl { display: none; }
 .vtile { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; min-width: 0; min-height: 70px; margin: 0; padding: 10px 11px 9px; border-radius: 13px;
   background: rgba(10,17,32,.78); border: .8px solid var(--stroke); color: var(--text); cursor: pointer; text-align: left; overflow: hidden;
@@ -207,7 +213,7 @@ header.topbar { display: flex; align-items: center; gap: 12px; padding: calc(8px
 .toolsbtn.vtile.open { border-color: var(--tint); box-shadow: 0 0 12px color-mix(in srgb, var(--tint) 35%, transparent); } .toolsbtn.vtile.open .vchev { transform: rotate(180deg); }
 /* the layer / indicator chips inside: bigger, easier to hit */
 .toolsbody .chip { font-size: 11.5px; padding: 8px 13px; letter-spacing: .7px; } .toolsbody .bar { gap: 7px; } .toolsbody .bar .lbl { font-size: 10px; min-width: 92px; }
-@media (max-width: 899px) { .viewgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1259px) { .viewgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .viewgrid { gap: 6px; } .vtile { min-height: 62px; padding: 8px 8px 7px; border-radius: 11px; } .vtile b { font-size: 10.5px; letter-spacing: .2px; text-overflow: clip; } .vtile .vs { font-size: 8px; white-space: normal; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .vtile .vi { top: 7px; left: 8px; width: 15px; height: 15px; }
   .toolsbody .chip { font-size: 10.5px; padding: 7px 10px; } .toolsbody .bar .lbl { min-width: 0; flex-basis: 100%; } }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 10px; color: var(--dim); }
@@ -286,6 +292,13 @@ canvas.mini { width: 100%; display: block; }
 .ztip { min-width: 150px; }
 .zside { width: 300px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .zcard { background: rgba(10,17,32,.7); border: .8px solid var(--stroke); border-radius: 12px; padding: 10px 12px; }
+canvas.gauge { width: 100%; display: block; margin: 2px 0 4px; }
+.fghs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.fgh { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; background: rgba(16,27,48,.55); border: .8px solid rgba(28,42,69,.8); border-radius: 9px; padding: 6px 8px; }
+.fgh span { grid-column: 1 / 3; font: 700 8.5px var(--mono); color: var(--faint); letter-spacing: .5px; text-transform: uppercase; }
+.fgh b { font: 900 15px var(--round); border: 1px solid; border-radius: 999px; min-width: 32px; text-align: center; padding: 1px 6px; margin-top: 3px; } .fgh i { font: 700 9px var(--mono); font-style: normal; margin-top: 3px; line-height: 1.2; }
+.zbody.gfirst .zside { order: 0; width: 380px; }
+@media (max-width: 899px) { .zbody.gfirst .zside { order: -1; width: auto; } }
 .zcard h4 { margin: 0 0 6px; font: 800 9.5px var(--mono); letter-spacing: 1.3px; color: var(--faint); text-transform: uppercase; }
 .zcard .row { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--dim); padding: 2px 0; } .zcard .row b { color: var(--text); font: 700 11.5px var(--mono); text-align: right; }
 body.zooming { overflow: hidden; }
@@ -476,7 +489,7 @@ body.zooming { overflow: hidden; }
   <div class="zbody"><div class="zchart"><canvas id="zCanvas"></canvas><div class="hovercard ztip" id="zTip"></div></div><div class="zside" id="zSide"></div></div></div>
 </div>
 <script>
-// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.15.0 · log: Trajectory_Web_CHANGELOG.json
+// TRAJECTORY — Bitcoin data-driven learning forecast (web edition) · v2.16.0 · log: Trajectory_Web_CHANGELOG.json
 // One self-contained page: no build step, no server, no account. Data lives in this browser (IndexedDB, with a
 // localStorage fallback) and the learning catches up on the time the page was closed. Not financial advice.
 'use strict';
@@ -5025,34 +5038,68 @@ const Chart = {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; Draw.path(ctx, pts); Draw.stroke(ctx, rgba('#FFFFFF', core), MAX(0.5, w * 0.42)); ctx.restore();
   },
   /** v2.15: the power law as neon lasers on the FX layer. */
+  /** v2.15 · v2.16: the power law as neon lasers on the FX layer — the fair line, the high and low lines and the learned
+   *  floor all share one colour (drifting slowly) and one pulse of light that sweeps across them together every 7 s. */
   drawPowerLawLaser(ctx, f, inp, time, moving) {
     const fit = inp.fit, from = MAX(f.x0, PowerLaw.genesis + 60 * DAY); if (from >= f.x1) return;
-    const top = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qHigh), 140, from), bot = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qLow), 140, from), mid = Chart.sampleFn(f, fit.fair, 160, from);
+    const top = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qHigh), 160, from), bot = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + fit.qLow), 160, from), mid = Chart.sampleFn(f, fit.fair, 160, from);
     if (mid.length < 2) return;
-    const col = Chart.laserColor(time), col2 = Chart.laserColor(time, 4);
-    Chart.laser(ctx, top, col2, 1.1, 0.35); Chart.laser(ctx, bot, col2, 1.1, 0.35); Chart.laser(ctx, mid, col, 1.7, 0.75);
-    if (moving) {          // a pulse of light running along the fair line every 7 s
-      const n = mid.length, k = FLOOR(((time % 7) / 7) * (n + 18)) - 9, seg = mid.slice(MAX(0, k - 12), MIN(n, k + 1));
-      if (seg.length > 1) {
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        Draw.path(ctx, seg); Draw.stroke(ctx, rgba(col, 0.35), 9); Draw.stroke(ctx, rgba('#FFFFFF', 0.75), 2.2);
-        const hd = seg[seg.length - 1]; Draw.radial(ctx, hd[0], hd[1], 14, [[0, rgba('#FFFFFF', 0.85)], [0.3, rgba(col, 0.5)], [1, rgba(col, 0)]]);
-        ctx.restore();
+    const fl = isNum(inp.plFloorResid) ? Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + inp.plFloorResid), 160, MAX(f.x0, PowerLaw.fitStart)) : [];
+    const col = Chart.laserColor(time), lines = [[top, 1.35, 0.55, false], [bot, 1.35, 0.55, false], [mid, 1.8, 0.8, false]];
+    if (fl.length > 1) lines.push([fl, 1.5, 0.6, true]);
+    for (const [pts, w, core, dash] of lines) { if (pts.length < 2) continue; if (dash) ctx.setLineDash([10, 3, 2, 3]); Chart.laser(ctx, pts, col, w, core); ctx.setLineDash([]); }
+    if (moving) {          // one pulse, the same x on every line
+      const R = f.rect, xp = R.x - 60 + ((time % 7) / 7) * (R.w + 120), tail = 110;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const [pts, w] of lines) {
+        const seg = pts.filter((q) => q[0] >= xp - tail && q[0] <= xp); if (seg.length < 2) continue;
+        const g = ctx.createLinearGradient(xp - tail, 0, xp, 0); g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba('#FFFFFF', 0.85));
+        const g2 = ctx.createLinearGradient(xp - tail, 0, xp, 0); g2.addColorStop(0, rgba(col, 0)); g2.addColorStop(1, rgba(col, 0.4));
+        Draw.path(ctx, seg); Draw.stroke(ctx, g2, w * 5.5); Draw.stroke(ctx, g, w * 1.3);
+        const hd = seg[seg.length - 1]; Draw.radial(ctx, hd[0], hd[1], 7 + w * 4, [[0, rgba('#FFFFFF', 0.85)], [0.3, rgba(col, 0.5)], [1, rgba(col, 0)]]);
       }
+      ctx.restore();
     }
-    if (isNum(inp.plFloorResid)) {
-      const fl = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + inp.plFloorResid), 120, MAX(f.x0, PowerLaw.fitStart));
-      if (fl.length > 1) { ctx.save(); ctx.setLineDash([10, 3, 2, 3]); Chart.laser(ctx, fl, col2, 1.3, 0.4); ctx.restore(); ctx.setLineDash([]); }
-    }
-    const lm = mid[mid.length - 1], lt = top[top.length - 1];
+    const lm = mid[mid.length - 1], lt = top[top.length - 1], lf = fl[fl.length - 1];
     Draw.label(ctx, 'POWER-LAW FAIR', lm[0] - 6, lm[1] - 8, 1, 1, col, 9, 700);
-    if (lt) Draw.label(ctx, 'POWER-LAW HIGH', lt[0] - 6, lt[1] - 6, 1, 1, rgba(col2, 0.85), 8.5, 700);
+    if (lt) Draw.label(ctx, 'POWER-LAW HIGH', lt[0] - 6, lt[1] - 6, 1, 1, rgba(col, 0.85), 8.5, 700);
+    if (lf) Draw.label(ctx, 'POWER-LAW FLOOR', lf[0] - 6, lf[1] + 6, 1, 0, rgba(col, 0.85), 9, 700);
+  },
+  /** v2.16: once in a while a glint of light sweeps across the rainbow, like sunlight catching a blade, with a star-flare
+   *  where it crosses the top rim. Three glints per 56 s, irregularly spaced; nothing at all with reduced motion. */
+  drawRainbowGlint(ctx, f, fit, time) {
+    const starts = [3, 21, 40], dur = 1.7, cyc = time % 56; let p = -1;
+    for (const s0 of starts) if (cyc >= s0 && cyc < s0 + dur) p = (cyc - s0) / dur;
+    if (p < 0 || !(fit.sd > 0)) return;
+    const ts = []; for (let k = 0; k <= 90; k++) { const t = f.x0 + f.span * k / 90; if (t > PowerLaw.genesis + 60 * DAY) ts.push(t); }
+    if (ts.length < 2) return;
+    const topE = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(9, fit, t)))]), botE = ts.map((t) => [f.x(t), f.y(EXP(Rainbow.edge(0, fit, t)))]);
+    const R = f.rect, env = Math.sin(Math.PI * p), xc = R.x - 160 + easeInOut(p) * (R.w + 320), ang = 0.38, dx = Math.cos(ang) * 90, dy = Math.sin(ang) * 90;
+    ctx.save();
+    Draw.path(ctx, topE.concat(botE.slice().reverse())); ctx.closePath(); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+    const cy0 = R.y + R.h / 2, g = ctx.createLinearGradient(xc - dx, cy0 - dy, xc + dx, cy0 + dy);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.38, rgba('#FFF3D6', 0.06 * env)); g.addColorStop(0.5, rgba('#FFFFFF', 0.34 * env)); g.addColorStop(0.56, rgba('#FFF3D6', 0.1 * env)); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(R.x, R.y, R.w, R.h);
+    ctx.restore();
+    // the flare where the glint meets the top rim
+    let hit = null; for (let i = 1; i < topE.length; i++) if (topE[i - 1][0] <= xc && topE[i][0] >= xc) { const u = (xc - topE[i - 1][0]) / MAX(1e-6, topE[i][0] - topE[i - 1][0]); hit = [xc, topE[i - 1][1] + u * (topE[i][1] - topE[i - 1][1])]; }
+    if (hit && hit[1] > R.y && hit[1] < R.y + R.h) {
+      const a = env, L = 16 + 22 * env;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(hit[0], hit[1]); ctx.rotate(time * 0.6);
+      Draw.radial(ctx, 0, 0, L * 0.9, [[0, rgba('#FFFFFF', 0.9 * a)], [0.25, rgba('#FFE8B0', 0.35 * a)], [1, 'rgba(255,232,176,0)']]);
+      for (let k = 0; k < 4; k++) {
+        const r = k % 2 ? L * 0.6 : L, gg = ctx.createLinearGradient(0, 0, r, 0); gg.addColorStop(0, rgba('#FFFFFF', 0.95 * a)); gg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.strokeStyle = gg; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      ctx.restore();
+    }
   },
   drawPLFloor(ctx, f, fit, r, reg) {
     const from = MAX(f.x0, PowerLaw.fitStart); if (from >= f.x1) return;
     const pts = Chart.sampleFn(f, (t) => EXP(fit.lnFair(t) + r), 120, from); if (pts.length < 2) return;
     Draw.path(ctx, pts); Draw.stroke(ctx, rgba('#C7D2FE', 0.2), 1.2, [10, 3, 2, 3]);       // v2.15: the laser is on the FX layer
-    const l = pts[pts.length - 1]; Draw.label(ctx, 'POWER-LAW FLOOR', l[0] - 6, l[1] + 6, 1, 0, rgba('#C7D2FE', 0.85), 9, 700, reg);
+    const l = pts[pts.length - 1]; Draw.label(ctx, 'POWER-LAW FLOOR', l[0] - 6, l[1] + 6, 1, 0, 'rgba(0,0,0,0)', 9, 700, reg);
   },
   drawRainbow(ctx, f, fit) {
     if (!(fit.sd > 0)) return;
@@ -5614,6 +5661,7 @@ const Chart = {
       ctx.restore();
     }
     // v2.15: the power law as neon lasers
+    if (inp.overlays && inp.overlays.has('rainbow') && inp.fit && st.motion !== false) Chart.drawRainbowGlint(ctx, f, inp.fit, time);      // v2.16
     if (inp.overlays && inp.overlays.has('powerLaw') && inp.fit) Chart.drawPowerLawLaser(ctx, f, inp, time, st.motion !== false);
     // the route and its ball, drawn from blank after every reveal
     const fc = inp.forecast;
@@ -5677,11 +5725,11 @@ const Chart = {
         if (v > 0) {
           const ch = info.p0 > 0 ? (info.forecast ? v / info.p0 - 1 : info.p0 / v - 1) : null;
           const label = (info.forecast ? '◆ ' : '') + Fmt.usd(v) + (isNum(ch) && ABS(ch) >= 0.0005 ? `  ${ch >= 0 ? '▲' : '▼'}${Fmt.pct(ABS(ch), ABS(ch) < 0.1 ? 1 : 0, false)}${info.forecast ? '' : ' since'}` : '');
-          ctx.font = Draw.font(11.5, 700); const bw = ctx.measureText(label).width + 12, bh = 11.5 + CR.textBoost + 7;
+          ctx.font = Draw.font(13.5, 800); const bw = ctx.measureText(label).width + 14, bh = 13.5 + CR.textBoost + 8;
           const above = info.y - 30 - bh > f.rect.y + 22, by = above ? info.y - 30 : info.y + 30;
           const bx = clamp(info.x, f.rect.x + bw / 2 + 4, f.rect.x + f.rect.w - bw / 2 - 4);
           ctx.beginPath(); ctx.moveTo(info.x, info.y + (above ? -7 : 7)); ctx.lineTo(bx, by); Draw.stroke(ctx, rgba(c, 0.55), 1);
-          Draw.pill(ctx, label, bx, by, 0.5, above ? 1 : 0, rgba(c, 0.22), info.forecast ? '#E0FBFF' : '#FFF4E0', 11.5, null, 0.75);
+          Draw.pill(ctx, label, bx, by, 0.5, above ? 1 : 0, rgba(c, 0.26), info.forecast ? '#E0FBFF' : '#FFF4E0', 13.5, null, 0.75);
         }
       }
     }
@@ -6361,15 +6409,24 @@ const App = {
     b.innerHTML = `<span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>${on && v.key !== 'clean' ? '<i class="dot"></i>' : ''}<b>${esc(v.label)}</b><span class="vs">${esc(sub)}</span>`;
     b.onclick = () => this.toggleView(v); return b;
   },
+  /** v2.16: candles ⇄ line, its own tile — a two-way switch showing both, the active one lit. */
+  styleTile() {
+    const line = this.style === 'line', b = document.createElement('button');
+    b.className = 'vtile stile'; b.style.setProperty('--tint', Palette.aqua); b.title = 'Switch the price between candlesticks and a line';
+    b.innerHTML = `<span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${line ? '<path d="M3 17l5-6 4 3 4-7 5 5"/>' : '<path d="M6 4v16M4 8h4v8H4zM12 3v18M10 6h4v6h-4zM18 5v14M16 10h4v6h-4z"/>'}</svg></span>`
+      + `<span class="sw"><i class="${line ? '' : 'on'}"></i><i class="${line ? 'on' : ''}"></i></span><b>${line ? 'LINE' : 'CANDLES'}</b><span class="vs">tap for ${line ? 'candles' : 'line'}</span>`;
+    b.onclick = () => { this.style = line ? 'candles' : 'line'; this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); };
+    return b;
+  },
   barLabel(t, c) { const s = document.createElement('span'); s.className = 'lbl'; s.style.color = c; s.textContent = t; return s; },
   buildBars() {
     this.paintFit();
     // v2.6 (Mac v2.14): Views — one tap sets a coherent group of layers; they stack; CLEAN clears everything
     const vb = $('viewBar'); vb.innerHTML = ''; vb.append(this.barLabel('VIEWS', Palette.btc));
     for (const v of ChartViews) vb.append(this.viewTile(v));
+    vb.append(this.styleTile());
     const lb = $('layerBar'); lb.innerHTML = ''; lb.append(this.barLabel('LAYERS', Palette.violet));
     for (const [k, l, h] of OverlayDefs) lb.append(this.chip(l, this.overlays.has(k), Palette.violet, h, () => { if (this.overlays.has(k)) this.overlays.delete(k); else this.overlays.add(k); this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
-    lb.append(this.chip(this.style === 'line' ? 'LINE' : 'CANDLES', false, Palette.aqua, 'Switch between line and candlesticks', () => { this.style = this.style === 'line' ? 'candles' : 'line'; this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
     lb.append(this.chip('LOG', this.logScale, Palette.aqua, 'Logarithmic price scale', () => { this.logScale = !this.logScale; this.buildBars(); this.updateChart(false); this.saveUI(); Sound.play('select'); }));
     lb.append(this.chip('95%', this.band95, Palette.aqua, 'Show the 95% band', () => { this.band95 = !this.band95; this.buildBars(); this.updateChart(false); this.saveUI(); }));
     // v2.6 (Mac v2.14): indicator panes stack under the chart
@@ -6455,23 +6512,10 @@ const App = {
 
   // ── scrubbing: the big price follows the finger / mouse (desktop also gets the detail card) ──
   hover(info, p, type) {
+    // v2.16: the big price at the top always stays the live price — the price under the pointer lives in the hover card
+    // (mouse) or the bubble on the chart (touch)
     const el = $('hover');
-    if (!info || !p) {
-      el.style.display = 'none';
-      if (this.scrubInfo) { this.scrubInfo = null; this.roller.set(Fmt.usdCents(this.market.price), 'instant'); this._lastPx = this.market.price; this.renderQuote(); }
-      return;
-    }
-    this.scrubInfo = info;
-    const p0 = this.market.price;
-    if (info.forecast) {
-      const f = info.forecast, ch = f.median / p0 - 1;
-      this.roller.set(Fmt.usdCents(f.median), 'scrub fc');
-      $('chg').innerHTML = `<span style="color:${sc(ch)}">${ch >= 0 ? '▲' : '▼'} ${Fmt.pct(ch, 2)}</span><span class="when">Forecast · ${esc(Fmt.dateTime(info.t))}</span><span style="color:var(--dim);font-size:11px">80% ${Fmt.compactUSD(pq(f, -Z90))}–${Fmt.compactUSD(pq(f, Z90))} · ${Odds.short(f.probUp)}</span>`;
-    } else if (info.candle) {
-      const c = info.candle, ch = p0 / c.c - 1, daily = this.chart.inp && ['d1', 'w1', 'mo1'].includes(this.chart.inp.tier);
-      this.roller.set(Fmt.usdCents(c.c), 'scrub');
-      $('chg').innerHTML = `<span class="when">${esc(daily ? Fmt.date(info.t) : Fmt.dateTime(info.t))}</span>${p0 > 0 ? `<span style="color:${sc(ch)}">${ch >= 0 ? '▲' : '▼'} ${Fmt.pct(ch, 2)} since</span>` : ''}`;
-    }
+    if (!info || !p) { el.style.display = 'none'; return; }
     if (type !== 'mouse') { el.style.display = 'none'; return; }
     const rows = [];
     if (info.forecast) {
@@ -6484,7 +6528,9 @@ const App = {
       if (c.h !== c.l) rows.push(['High / low', `${Fmt.compactUSD(c.h)} / ${Fmt.compactUSD(c.l)}`]);
       if (c.v > 0) rows.push(['Volume', c.v.toFixed(c.v >= 100 ? 0 : 2) + ' BTC']);
     }
-    el.innerHTML = `<div class="h">${info.forecast ? '◆ FORECAST · ' : ''}${esc(Fmt.dateTime(info.t))}</div>` + rows.map(([k, v, c]) => `<div class="r"><span>${k}</span><b style="${c ? 'color:' + c : ''}">${v}</b></div>`).join('');
+    const big = info.forecast ? info.forecast.median : info.candle ? info.candle.c : null, bch = big > 0 && info.p0 > 0 ? (info.forecast ? big / info.p0 - 1 : info.p0 / big - 1) : null;
+    const head = big > 0 ? `<div class="hp" style="color:${info.forecast ? Palette.cyan : '#FFF4E0'}">${info.forecast ? '◆ ' : ''}${Fmt.usdCents(big)}</div>${isNum(bch) ? `<div class="hc" style="color:${sc(bch)}">${bch >= 0 ? '▲' : '▼'} ${Fmt.pct(ABS(bch), 2, false)} ${info.forecast ? 'from now' : 'since'}</div>` : ''}` : '';
+    el.innerHTML = `<div class="h">${info.forecast ? '◆ FORECAST · ' : ''}${esc(Fmt.dateTime(info.t))}</div>` + head + rows.map(([k, v, c]) => `<div class="r"><span>${k}</span><b style="${c ? 'color:' + c : ''}">${v}</b></div>`).join('');
     el.style.display = 'block';
     const host = $('chartHost').getBoundingClientRect(), w = el.offsetWidth;
     el.style.left = clamp(p[0] + 18 + w > host.width - 10 ? p[0] - w - 14 : p[0] + 18, 8, host.width - w - 8) + 'px'; el.style.top = clamp(p[1] - 20, 30, host.height - el.offsetHeight - 10) + 'px';
@@ -6809,7 +6855,7 @@ const App = {
   // ── status, toast, loading ──
   renderStatus() {
     const m = this.market, srcs = Object.entries(Net.status).map(([k, v]) => `<span style="color:${v.ok ? 'var(--dim)' : 'var(--down)'}">${v.ok ? '●' : '○'} ${k}</span>`).join(' ');
-    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.15 · not financial advice</span>`;
+    $('status').innerHTML = `<span><b>Data</b> ${srcs || '—'}</span><span><b>History</b> ${m.realDailyCount.toLocaleString('en-US')} days · ${Math.round(Store.bytes() / 1024).toLocaleString('en-US')} KB in ${Store.label()}</span><span><b>Forecast</b> ${this.lastRecompute ? Fmt.time(this.lastRecompute) : '—'}${this.computeMs ? ` · ${Math.round(this.computeMs)} ms` : ''}</span><span><b>Learning</b> ${this.brain.learning.totalResolved.toLocaleString('en-US')} graded · ${(this.brain.learning.replayed || 0).toLocaleString('en-US')} replayed</span><span>Trajectory v2.16 · not financial advice</span>`;
   },
   toast(text, color = Palette.amber) {
     const t = $('toast'); t.innerHTML = `<span style="color:${color};font-weight:700">◆</span> ${esc(text)}`; t.classList.add('show');
@@ -6966,7 +7012,7 @@ const Zoom = {
     $('zClose').onclick = () => this.close();
     el.addEventListener('pointerdown', (e) => { if (e.target === el) this.close(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.item) this.close(); });
-    addEventListener('resize', () => { if (this.item) this.paint(); });
+    addEventListener('resize', () => { if (this.item) { this.paint(); if (this.item === 'fng' && !(App.chart && App.chart.motion)) this.gaugeTick(); } });
     const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointermove', (e) => { this.hover = at(e); this.paint(); });
     cv.addEventListener('pointerdown', (e) => { this.hover = at(e); this.paint(); });
@@ -6982,13 +7028,15 @@ const Zoom = {
     if (from && from.getBoundingClientRect) { const r = from.getBoundingClientRect(); panel.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`; }
     el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('zooming');
     $('zSide').innerHTML = this.side(item);
+    $('zoomSheet').querySelector('.zbody').classList.toggle('gfirst', item === 'fng');
+    cancelAnimationFrame(this.gaugeRaf); if (item === 'fng') requestAnimationFrame(() => this.gaugeTick());
     Sound.play('swooshSoft');
     cancelAnimationFrame(this.raf);
     const tick = () => { if (!this.item) return; this.paint(); if (item === 'spiral' && App.chart && App.chart.motion) this.raf = requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   },
   close() {
-    if (!this.item) return; this.item = null; cancelAnimationFrame(this.raf);
+    if (!this.item) return; this.item = null; cancelAnimationFrame(this.raf); cancelAnimationFrame(this.gaugeRaf);
     const el = $('zoomSheet'); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); document.body.classList.remove('zooming'); $('zTip').style.display = 'none';
   },
   paint() {
@@ -7183,6 +7231,91 @@ const Zoom = {
     c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); Draw.stroke(c, rgba(Palette.cyan, 0.5), 0.8, [3, 3], 'butt'); Draw.dot(c, x, y, 4.5, o.color); Draw.ring(c, x, y, 4.5, '#FFFFFF', 1);
     return { html: `<div class="h">${Fmt.date(p.t)}</div><div class="r"><span>Value</span><b style="color:${o.color}">${o.fmt(p.v)}</b></div>${p.label ? `<div class="r"><span>Reading</span><b>${esc(p.label)}</b></div>` : ''}` };
   },
+
+  // ── v2.16: the Fear & Greed tachometer ──
+  fngZone(v) { return v < 25 ? 'EXTREME FEAR' : v < 45 ? 'FEAR' : v <= 55 ? 'NEUTRAL' : v <= 75 ? 'GREED' : 'EXTREME GREED'; },
+  fngColor(v) {
+    const st = [[0, Palette.down], [25, '#FB7185'], [45, Palette.amber], [55, Palette.amber], [75, '#A3E635'], [100, Palette.up]];
+    for (let i = 1; i < st.length; i++) if (v <= st[i][0]) return mixHex(st[i - 1][1], st[i][1], (v - st[i - 1][0]) / MAX(1e-9, st[i][0] - st[i - 1][0]));
+    return Palette.up;
+  },
+  fngHistory() {
+    const f = App.market.fng; if (!f.length) return [];
+    const last = f[f.length - 1], at = (d) => { const i = lowerBound(f, last.t - d * DAY + 3600); const p = f[clamp(i, 0, f.length - 1)]; return p && ABS(p.t - (last.t - d * DAY)) < 3 * DAY ? p : null; };
+    return [['Yesterday', 'Y', at(1)], ['1 week ago', 'W', at(7)], ['1 month ago', 'M', at(30)], ['1 year ago', '1Y', at(365)]].filter((x) => x[2]);
+  },
+  /** A car tachometer, 240° sweep: an LED arc that lights up to the reading, the five zones, history markers, a tapered
+   *  glowing needle and the reading as a digital number. v = needle position (animated), val = the real reading. */
+  drawGauge(c, W, H, v, val, t, label) {
+    const cx = W / 2, R = MIN(W * 0.31, (H - 14) / 2.25), cy = 8 + R * 1.3, a0 = Math.PI * 5 / 6, sweep = Math.PI * 4 / 3, A = (x) => a0 + sweep * clamp(x, 0, 100) / 100;
+    const mono = (w, z) => `${w} ${z}px ${CR.mono}`, lw = MAX(6, R * 0.13), N = 50;
+    // the bezel
+    c.beginPath(); c.arc(cx, cy, R + lw * 0.95, a0 - 0.06, a0 + sweep + 0.06); c.strokeStyle = 'rgba(28,42,69,.9)'; c.lineWidth = 1; c.stroke();
+    c.beginPath(); c.arc(cx, cy, R * 0.74, 0, 2 * Math.PI); const bg = c.createRadialGradient(cx, cy, 0, cx, cy, R * 0.74); bg.addColorStop(0, 'rgba(16,27,48,.95)'); bg.addColorStop(1, 'rgba(7,11,21,.4)'); c.fillStyle = bg; c.fill();
+    // LED segments: lit up to the needle, glowing; the rest dim
+    for (let k = 0; k < N; k++) {
+      const x0 = k * 100 / N, x1 = (k + 1) * 100 / N, mid = (x0 + x1) / 2, col = this.fngColor(mid), on = mid <= v, gap = sweep / N * 0.18;
+      c.beginPath(); c.arc(cx, cy, R, A(x0) + gap, A(x1) - gap); c.lineWidth = lw; c.lineCap = 'butt';
+      if (on) { c.save(); c.shadowColor = col; c.shadowBlur = 10; c.strokeStyle = col; c.stroke(); c.restore(); }
+      else { c.strokeStyle = rgba(col, 0.13); c.stroke(); }
+    }
+    // the zones, named around the outside
+    c.font = mono(800, MAX(7, R * 0.068)); c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const [x, name, a, b] of [[12, 'EXTREME FEAR', 0, 25], [35, 'FEAR', 25, 45], [50, 'NEUTRAL', 45, 55], [65, 'GREED', 55, 75], [88, 'EXTREME GREED', 75, 100]]) {
+      const act = val >= a && (val < b || b === 100), ang = A(x), rr = R + lw * 0.5 + R * 0.13 + ABS(Math.cos(ang)) * R * 0.17;   // further out at the sides
+      c.fillStyle = act ? this.fngColor(x) : rgba(Palette.faint, 0.75);
+      if (act) { c.save(); c.shadowColor = this.fngColor(x); c.shadowBlur = 8 + 4 * Math.sin(t * 3); }
+      const lx = cx + rr * Math.cos(ang), ly = cy + rr * Math.sin(ang), parts = name.split(' ');
+      if (parts.length > 1) { const fz = MAX(7, R * 0.068); c.fillText(parts[0], lx, ly - fz * 0.6); c.fillText(parts[1], lx, ly + fz * 0.6); } else c.fillText(name, lx, ly);
+      if (act) c.restore();
+    }
+    // the scale: minor ticks every 5, numbers every 25
+    for (let x = 0; x <= 100; x += 5) {
+      const ang = A(x), maj = x % 25 === 0, r1 = R - lw * 0.75, r2 = r1 - (maj ? R * 0.08 : R * 0.045);
+      c.beginPath(); c.moveTo(cx + r1 * Math.cos(ang), cy + r1 * Math.sin(ang)); c.lineTo(cx + r2 * Math.cos(ang), cy + r2 * Math.sin(ang));
+      c.strokeStyle = maj ? rgba(Palette.text, 0.6) : rgba(Palette.text, 0.22); c.lineWidth = maj ? 1.5 : 1; c.lineCap = 'round'; c.stroke();
+      if (maj) { const rn = r2 - R * 0.09; c.font = mono(700, MAX(7.5, R * 0.075)); c.fillStyle = Palette.dim; c.fillText(String(x), cx + rn * Math.cos(ang), cy + rn * Math.sin(ang)); }
+    }
+    // where it was: yesterday, a week, a month, a year ago — little markers riding the outer edge
+    const tagged = [];
+    for (const [, tag, p] of this.fngHistory()) {
+      const ang = A(p.v), r0 = R + lw * 0.5 + 2, r1 = r0 + 7, crowd = tagged.some((q) => ABS(q - p.v) < 4.5); tagged.push(p.v);
+      c.beginPath(); c.moveTo(cx + r0 * Math.cos(ang), cy + r0 * Math.sin(ang)); c.lineTo(cx + r1 * Math.cos(ang - 0.035), cy + r1 * Math.sin(ang - 0.035)); c.lineTo(cx + r1 * Math.cos(ang + 0.035), cy + r1 * Math.sin(ang + 0.035)); c.closePath();
+      c.fillStyle = rgba('#E2E8F0', 0.75); c.fill();
+      if (!crowd) { c.font = mono(800, MAX(6.5, R * 0.055)); c.fillStyle = rgba('#E2E8F0', 0.7); const rt = r1 + 7; c.fillText(tag, cx + rt * Math.cos(ang), cy + rt * Math.sin(ang)); }
+    }
+    // the needle: tapered, glowing, its tip in the colour of the reading; a soft trail behind it
+    const ang = A(v), col = this.fngColor(v), tip = R - lw * 0.9, back = R * 0.16;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.beginPath(); c.arc(cx, cy, tip * 0.92, A(MAX(0, v - 9)), ang); c.strokeStyle = rgba(col, 0.18); c.lineWidth = R * 0.05; c.stroke(); c.restore();
+    c.save(); c.translate(cx, cy); c.rotate(ang);
+    c.shadowColor = col; c.shadowBlur = 14;
+    const ng = c.createLinearGradient(-back, 0, tip, 0); ng.addColorStop(0, '#94A3B8'); ng.addColorStop(0.55, '#F8FAFC'); ng.addColorStop(1, col);
+    c.beginPath(); c.moveTo(-back, -R * 0.035); c.lineTo(tip, -1); c.lineTo(tip + 2, 0); c.lineTo(tip, 1); c.lineTo(-back, R * 0.035); c.closePath(); c.fillStyle = ng; c.fill();
+    c.restore();
+    // the hub
+    Draw.radial(c, cx, cy, R * 0.14, [[0, rgba(col, 0.35)], [1, rgba(col, 0)]]);
+    c.beginPath(); c.arc(cx, cy, R * 0.075, 0, 2 * Math.PI); c.fillStyle = '#0B1220'; c.fill(); c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(cx, cy, R * 0.028, 0, 2 * Math.PI); c.fillStyle = '#F8FAFC'; c.fill();
+    // the reading, as the speed
+    const shown = Math.round(clamp(v, 0, 100)), ny = cy + R * 0.42;
+    c.save(); c.font = `900 ${R * 0.36}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = col; c.shadowBlur = 18; c.fillStyle = col; c.fillText(String(shown), cx, ny); c.restore();
+    c.font = mono(800, MAX(7.5, R * 0.072)); c.fillStyle = col; c.textAlign = 'center'; c.fillText(label || this.fngZone(val), cx, ny + R * 0.27);
+    c.font = mono(700, MAX(6.5, R * 0.058)); c.fillStyle = Palette.faint; c.fillText('FEAR & GREED · /100', cx, ny + R * 0.4);
+  },
+  /** The needle: a self-test sweep to 100 and back on open (like a car starting), then a faint idle tremble. */
+  gaugeTick() {
+    const cv = $('zGauge'); if (!cv || this.item !== 'fng') return;
+    const f = App.market.fng, last = f.length ? f[f.length - 1] : null; if (!last) return;
+    const W = cv.clientWidth || 280, H = MIN(320, W * 0.31 * 2.3 + 16), [c] = fitCanvas(cv, H), t = (performance.now() - this.t0) / 1000, val = last.v, moving = App.chart && App.chart.motion;
+    let v = val;
+    if (moving) {
+      if (t < 0.7) v = 100 * easeInOut(t / 0.7);
+      else if (t < 1.75) { const u = (t - 0.7) / 1.05, back = 1 - Math.pow(1 - u, 3) * (1 - 1.6 * u * (1 - u)); v = 100 + (val - 100) * clamp(back, 0, 1.08); }
+      else v = val + 0.45 * Math.sin(t * 9) * Math.sin(t * 1.7);
+    }
+    this.drawGauge(c, W, H, v, val, t, last.label ? String(last.label).toUpperCase() : null);
+    if (moving && this.item === 'fng') this.gaugeRaf = requestAnimationFrame(() => this.gaugeTick());
+  },
   // ── the side panel of each zoomed chart ──
   side(item) {
     const b = App.brain, m = App.market, now = nowSec(), row = (k, v, c) => `<div class="row"><span>${k}</span><b style="${c ? 'color:' + c : ''}">${v}</b></div>`, card = (t, body) => `<div class="zcard"><h4>${t}</h4>${body}</div>`;
@@ -7209,7 +7342,8 @@ const Zoom = {
     if (item === 'fng') {
       const f = m.fng, last = f.length ? f[f.length - 1] : null, avg = (n) => { const s = f.slice(-n); return s.length ? s.reduce((a, p) => a + p.v, 0) / s.length : null; };
       const ext = (lo, hi, n) => f.slice(-n).filter((p) => p.v >= lo && p.v <= hi).length;
-      return card('Now', last ? row('Index', `${Math.round(last.v)} · ${esc(last.label)}`, scoreColor((last.v - 50) / 50)) + row('30-day average', Math.round(avg(30))) + row('1-year average', Math.round(avg(365))) + row('Extreme fear days (1 y)', ext(0, 24, 365), Palette.down) + row('Extreme greed days (1 y)', ext(76, 100, 365), Palette.up) : '<div class="small">Loading…</div>')
+      const hist = this.fngHistory().map(([lab, , p]) => `<div class="fgh"><span>${lab}</span><b style="color:${this.fngColor(p.v)};border-color:${rgba(this.fngColor(p.v), 0.45)}">${Math.round(p.v)}</b><i style="color:${this.fngColor(p.v)}">${esc(p.label || this.fngZone(p.v))}</i></div>`).join('');
+      return card('Now', `<canvas id="zGauge" class="gauge"></canvas>${hist ? `<div class="fghs">${hist}</div>` : ''}`) + card('Over time', last ? row('30-day average', Math.round(avg(30))) + row('1-year average', Math.round(avg(365))) + row('Extreme fear days (1 y)', ext(0, 24, 365), Palette.down) + row('Extreme greed days (1 y)', ext(76, 100, 365), Palette.up) : '<div class="small">Loading…</div>')
         + card('How the forecast uses it', '<div class="small">Read contrarian: extreme fear has tended to come before better forward returns and extreme greed before weaker ones. Its weight is learned per horizon like every other factor.</div>');
     }
     if (item === 'hashrate') {
